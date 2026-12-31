@@ -44,6 +44,17 @@
       "rationale": "可跨设备重放且冲突可检测",
       "prototypeResult": "CommandTest：固定事件 ID 和规范 JSON 摘要通过；仅覆盖知悉通知。",
       "approval": "ENGINEERING_ONLY"
+    },
+    {
+      "decisionId": "D05",
+      "requirementId": "S-0326-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "仅让完整月份对案头和回顾可见",
+      "proposal": "同一通知局每阶段提交确定性游标；月末先暂存事件，再比较原世界版本并原子发布；按事件去重写入回顾。",
+      "alternative": "启动时重新计算整批月份，或每阶段直接修改正式月份",
+      "rationale": "缩小崩溃后需要重做的工作，避免半月状态与重复投递。",
+      "prototypeResult": "MonthRunTest、MonthProbe 和 month_probe.py 验证无待决夹具的七阶段恢复、月末回滚和重启补投。未验证有待决动作的日志重放。",
+      "approval": "ENGINEERING_ONLY"
     }
   ]
 }

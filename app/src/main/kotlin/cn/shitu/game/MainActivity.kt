@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,7 +29,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) night else day) {
                 val state by model.screen.collectAsStateWithLifecycle()
-                Home(state, model::acknowledge, model::reload)
+                Home(state, model)
             }
         }
     }
@@ -40,19 +39,22 @@ private val tabs = listOf("案头", "事项", "人物", "职业", "生活")
 private val emptyNotes = listOf("", "暂无需要办理的事项", "暂无可查人物", "暂无任职记录", "暂无个人计划")
 
 @Composable
-private fun Home(state: DeskState, submit: () -> Unit, retry: () -> Unit) {
+private fun Home(state: DeskState, model: DeskModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var archive by rememberSaveable { mutableStateOf(false) }
     BackHandler(archive || tab != 0) { if (archive) archive = false else tab = 0 }
     val colors = MaterialTheme.colorScheme
     val margin = if (LocalConfiguration.current.screenWidthDp < 360) 16.dp else 20.dp
     Scaffold(bottomBar = {
-        if (!archive) NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
-            tabs.forEachIndexed { index, label ->
-                NavigationBarItem(selected = tab == index, onClick = { tab = index },
-                    icon = { TabSymbol(index) }, label = { Text(label, fontSize = 14.sp) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = colors.secondaryContainer,
-                        selectedIconColor = colors.primary, selectedTextColor = colors.primary))
+        if (!archive) Column {
+            if (tab == 0) TimeControl(state, model)
+            NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
+                tabs.forEachIndexed { index, label ->
+                    NavigationBarItem(selected = tab == index, onClick = { tab = index },
+                        icon = { TabSymbol(index) }, label = { Text(label, fontSize = 14.sp) },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = colors.secondaryContainer,
+                            selectedIconColor = colors.primary, selectedTextColor = colors.primary))
+                }
             }
         }
     }) { padding ->
@@ -66,26 +68,49 @@ private fun Home(state: DeskState, submit: () -> Unit, retry: () -> Unit) {
                     Text(if (archive) "返回" else "档案", fontSize = 15.sp)
                 }
             }
-            key(tab, archive) {
+            key(tab, archive, state.page, state.desk?.progress != null) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    val view = state.view
+                    val desk = state.desk
                     Text(if (archive) "通知档案" else tabs[tab], fontWeight = FontWeight.SemiBold,
                         fontSize = 28.sp, lineHeight = 36.sp)
                     if (state.error != null) {
                         Text(state.error, color = colors.error)
-                        if (BuildConfig.DEBUG) OutlinedButton(onClick = retry, enabled = !state.busy) { Text("重新读取") }
+                        if (BuildConfig.DEBUG) OutlinedButton(onClick = model::reload, enabled = !state.busy) { Text("重新读取") }
                     }
-                    if (view == null && state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if (view != null) {
-                        if (!archive && tab == 0) MonthBanner(view.date)
+                    if (desk == null && state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (desk != null) {
+                        val view = desk.active
+                        if (!archive && tab == 0) {
+                            MonthBanner(view.date)
+                            if (desk.recoveryRequired) Text("当前存档需要恢复，原记录已保留。仅可查看完整月份。", color = colors.error)
+                            desk.progress?.let { RunStatus(it, state.busy) }
+                            state.outcome?.let { result ->
+                                val latest = desk.reviews.firstOrNull()
+                                if (latest != null) ReviewCard(latest, view.notice.title, result, model::dismiss)
+                                else Text(result)
+                            }
+                        }
                         if (archive || tab == 0) {
-                            if (!archive) Text("本月通知", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            NoticeCard(view, state.busy, if (archive || state.error != null) null else submit)
+                            if (!archive) {
+                                val date = state.received
+                                val label = if (date == null || date == view.date) "本月通知"
+                                    else "历史通知 · 第 ${date.year} 年 ${date.month} 月"
+                                Text(label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            NoticeCard(view, if (!archive && state.writable) model::acknowledge else null)
+                            if (archive && desk.reviews.isNotEmpty()) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("月度回顾", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                                    if (state.page > 0) TextButton({ model.showPage(state.page - 1) }, enabled = !state.busy) { Text("较新") }
+                                    if (desk.hasMore) TextButton({ model.showPage(state.page + 1) }, enabled = !state.busy) { Text("较早") }
+                                }
+                                desk.reviews.forEach { ReviewCard(it, view.notice.title) }
+                            }
                         } else {
                             Text(emptyNotes[tab], color = colors.onSurfaceVariant)
                         }
-                        Text("开发验证局 · 仅用于检验通知与本地存档", color = colors.onSurfaceVariant,
+                        Text("开发验证局 · 离线通知与月度结算", color = colors.onSurfaceVariant,
                             fontSize = 13.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 16.dp))
                     }
                 }
@@ -95,7 +120,7 @@ private fun Home(state: DeskState, submit: () -> Unit, retry: () -> Unit) {
 }
 
 @Composable
-private fun NoticeCard(view: NoticeView, busy: Boolean, submit: (() -> Unit)?) {
+private fun NoticeCard(view: NoticeView, submit: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, colors.outlineVariant)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -108,9 +133,9 @@ private fun NoticeCard(view: NoticeView, busy: Boolean, submit: (() -> Unit)?) {
             Text(notice.title, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 26.sp)
             Text(notice.body, fontSize = 16.sp, lineHeight = 26.sp, color = colors.onSurfaceVariant)
             if (!notice.acknowledged && submit != null) {
-                Button(onClick = submit, enabled = !busy, shape = RoundedCornerShape(12.dp),
+                Button(onClick = submit, shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(if (busy) "正在保存…" else "知悉", fontSize = 16.sp)
+                    Text("知悉", fontSize = 16.sp)
                 }
             } else if (notice.acknowledged) {
                 HorizontalDivider(color = colors.outlineVariant)

@@ -52,21 +52,23 @@ def shot(name):
     (args.out / name).write_bytes(png)
 
 
-def snapshot():
+def snapshot(extra=(), directory="databases", version=None):
     # Stop only this test package. Copy its database and WAL as a consistent pair.
     adb("shell", "am", "force-stop", package)
-    files = adb("exec-out", "run-as", package, "ls", "databases").decode().split()
+    files = adb("exec-out", "run-as", package, "ls", directory).decode().split()
     assert "shitu.db" in files, files
     with tempfile.TemporaryDirectory() as tmp:
         for name in ["shitu.db", "shitu.db-wal"]:
             if name in files:
-                (Path(tmp) / name).write_bytes(adb("exec-out", "run-as", package, "cat", "databases/" + name))
+                (Path(tmp) / name).write_bytes(adb("exec-out", "run-as", package, "cat", directory + "/" + name))
         db = sqlite3.connect(Path(tmp) / "shitu.db")
         try:
             assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            if version is not None:
+                assert db.execute("PRAGMA user_version").fetchone() == (version,)
             db.row_factory = sqlite3.Row
             return {t: [dict(row) for row in db.execute("SELECT * FROM " + t)]
-                    for t in ["worlds", "notices", "receipts", "outbox", "audit"]}
+                    for t in ["worlds", "notices", "receipts", "outbox", "audit", *extra]}
         finally:
             db.close()
 
@@ -79,35 +81,38 @@ def clock(snapshot):
 assert re.fullmatch("emulator-[0-9]+", args.serial)
 assert adb("emu", "avd", "name").decode().splitlines()[0].strip() == "M0_Verify"
 args.out.mkdir(parents=True, exist_ok=True)
-launch()
-assert "待知悉" in page("知悉"), "Use an empty M0_Verify emulator"
-shot("desk.png")
-for label, expected in [("事项", "暂无需要办理的事项"), ("人物", "暂无可查人物"),
-                        ("职业", "暂无任职记录"), ("生活", "暂无个人计划"),
-                        ("案头", "本月通知"), ("档案", "通知档案")]:
-    tap(label)
-    page(expected)
-assert "知悉" not in page("通知档案")
-tap("返回")
-page("知悉")
-before = snapshot()
-assert len(before["worlds"]) == len(before["notices"]) == 1
-assert clock(before) == (0, 1, 12, "MONTH_CLOSE", 0)
-assert not any(before[t] for t in ["receipts", "outbox", "audit"])
-launch()
-tap("知悉", twice=True)
-page("知悉记录已存入本机")
-after = snapshot()
-assert all(len(rows) == 1 for rows in after.values())
-assert clock(after) == (1, 1, 12, "MONTH_CLOSE", 1)
-assert after["notices"][0]["acknowledged"] == 1
-event = json.loads(after["outbox"][0]["payload"])
-assert after["outbox"][0]["visibilityState"] == "PUBLISHED"
-assert event["eventId"] == after["receipts"][0]["eventId"] == after["audit"][0]["eventId"]
-assert event["causationId"] == after["receipts"][0]["commandId"] == after["audit"][0]["sourceCommandId"]
-launch()
-assert "知悉" not in page("已知悉")
-shot("restored.png")
-assert snapshot() == after
-print("PASS: read-only tabs/archive; double tap; version 0 -> 1; same month; one receipt, outbox and audit; restart stable")
-print("event:", event["eventId"])
+
+
+if __name__ == "__main__":
+    launch()
+    assert "待知悉" in page("知悉"), "Use an empty M0_Verify emulator"
+    shot("desk.png")
+    for label, expected in [("事项", "暂无需要办理的事项"), ("人物", "暂无可查人物"),
+                            ("职业", "暂无任职记录"), ("生活", "暂无个人计划"),
+                            ("案头", "本月通知"), ("档案", "通知档案")]:
+        tap(label)
+        page(expected)
+    assert "知悉" not in page("通知档案")
+    tap("返回")
+    page("知悉")
+    before = snapshot()
+    assert len(before["worlds"]) == len(before["notices"]) == 1
+    assert clock(before) == (0, 1, 12, "MONTH_CLOSE", 0)
+    assert not any(before[t] for t in ["receipts", "outbox", "audit"])
+    launch()
+    tap("知悉", twice=True)
+    page("知悉记录已存入本机")
+    after = snapshot()
+    assert all(len(rows) == 1 for rows in after.values())
+    assert clock(after) == (1, 1, 12, "MONTH_CLOSE", 1)
+    assert after["notices"][0]["acknowledged"] == 1
+    event = json.loads(after["outbox"][0]["payload"])
+    assert after["outbox"][0]["visibilityState"] == "PUBLISHED"
+    assert event["eventId"] == after["receipts"][0]["eventId"] == after["audit"][0]["eventId"]
+    assert event["causationId"] == after["receipts"][0]["commandId"] == after["audit"][0]["sourceCommandId"]
+    launch()
+    assert "知悉" not in page("已知悉")
+    shot("restored.png")
+    assert snapshot() == after
+    print("PASS: read-only tabs/archive; double tap; version 0 -> 1; same month; one receipt, outbox and audit; restart stable")
+    print("event:", event["eventId"])

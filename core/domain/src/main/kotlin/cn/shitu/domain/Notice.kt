@@ -16,7 +16,7 @@ data class CommandEnvelope<T>(
 )
 
 // The wire schema contains only NFC IDs (no control characters), stable codes and integers.
-private fun EntityId.quoted(): String = buildString {
+fun EntityId.quoted(): String = buildString {
     append(34.toChar())
     value.forEach { if (it.code == 34 || it.code == 92) append(92.toChar()); append(it) }
     append(34.toChar())
@@ -56,6 +56,7 @@ interface WorldStore {
 
 interface WorldWriter {
     fun receipt(id: CommandId): CommandReceipt?
+    fun reserved(id: CommandId): Boolean = false
     fun head(): WorldHead?
     fun notice(id: NoticeId): Notice?
     fun commit(change: Change)
@@ -66,6 +67,7 @@ data class NoticeView(val date: GameDate, val moment: SimulationMoment, val vers
 class AcknowledgeNotice(private val store: WorldStore) {
     operator fun invoke(cmd: CommandEnvelope<Acknowledge>): CommandResult = store.write(cmd.worldId) {
         val hash = cmd.payload.canonicalHash()
+        if (reserved(cmd.commandId)) return@write Rejected(Rejection.COMMAND_ID_REUSED)
         val previous = receipt(cmd.commandId)
         if (previous != null) {
             return@write if (previous.actor == cmd.actor && previous.payloadHash == hash) previous

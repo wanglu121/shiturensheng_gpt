@@ -9,13 +9,38 @@ class SchemaTest(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
-        path = Path(__file__).resolve().parents[1] / "core/persistence-room/schemas/cn.shitu.store.GameDatabase/1.json"
-        tables = json.loads(path.read_text(encoding="utf-8"))["database"]["entities"]
-        self.assertEqual({t["tableName"] for t in tables}, {"worlds", "notices", "receipts", "outbox", "audit"})
-        for table in tables:
+        directory = Path(__file__).resolve().parents[1] / "core/persistence-room/schemas/cn.shitu.store.GameDatabase"
+
+        def schema(version):
+            tables = json.loads((directory / f"{version}.json").read_text(encoding="utf-8"))["database"]["entities"]
+            return {t["tableName"]: t for t in tables}
+
+        first, current = schema(1), schema(2)
+        self.assertEqual(set(first), {"worlds", "notices", "receipts", "outbox", "audit"})
+        self.assertEqual(set(current), set(first) | {"month_runs", "month_reviews", "inbox"})
+        for name, table in first.items():
+            self.assertEqual(table, current[name])
+        for table in current.values():
             self.assertIn("worldId", table["primaryKey"]["columnNames"])
             for item in [table] + table.get("indices", []):
                 self.db.execute(item["createSql"].replace("${TABLE_NAME}", table["tableName"]))
+
+    def test_inbox_partition_and_duplicate_delivery(self):
+        sql = "INSERT INTO inbox VALUES (?, ?, 'event', 1)"
+        with self.db:
+            self.db.executemany(sql, [("A", "c"), ("B", "c"), ("A", "d")])
+        with self.assertRaises(sqlite3.IntegrityError), self.db:
+            self.db.execute(sql, ("A", "c"))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM inbox").fetchone(), (3,))
+
+    def test_projection_failure_cannot_advance_inbox(self):
+        sql = "INSERT INTO month_reviews VALUES (?, ?, 'viewer', 3, 2, 1, 'notice', 0, 1)"
+        with self.db:
+            self.db.executemany(sql, [("A", "event"), ("B", "event")])
+        with self.assertRaises(sqlite3.IntegrityError), self.db:
+            self.db.execute("INSERT INTO inbox VALUES ('A', 'c', 'other', 1)")
+            self.db.execute(sql, ("A", "other"))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM inbox").fetchone(), (0,))
 
     def event(self, world, event_id):
         self.db.execute("INSERT INTO outbox VALUES (?,?,1,1,1,1,?,?,?,?,?,1)",

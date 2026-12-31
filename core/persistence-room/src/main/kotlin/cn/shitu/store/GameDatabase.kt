@@ -58,8 +58,10 @@ interface GameDao {
     fun acknowledge(world: String, id: String, actor: String): Int
 }
 
-@Database(entities = [HeadRow::class, NoticeRow::class, ReceiptRow::class, OutboxRow::class, AuditRow::class],
-    version = 1, exportSchema = true)
+@Database(entities = [HeadRow::class, NoticeRow::class, ReceiptRow::class, OutboxRow::class, AuditRow::class,
+    RunRow::class, InboxRow::class, ReviewRow::class],
+    version = 2, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2)])
 abstract class GameDatabase : RoomDatabase() {
     abstract fun game(): GameDao
+    abstract fun months(): MonthDao
 }

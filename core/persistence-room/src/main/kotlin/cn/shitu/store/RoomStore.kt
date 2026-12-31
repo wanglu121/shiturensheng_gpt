@@ -6,21 +6,23 @@ import android.content.Context
 import cn.shitu.domain.*
 import java.util.concurrent.Callable
 
-private fun HeadRow.domain() = WorldHead(
+internal fun HeadRow.domain() = WorldHead(
     WorldId(worldId), WorldVersion(version),
     SimulationMoment(GameDate(year, month), MonthPhase.fromCode(phase), sequence),
     seedHex.toULong(16), RuleVersion(ruleVersion), running, terminal
 )
 
-private fun NoticeRow.domain() = Notice(NoticeId(noticeId), PersonId(recipient), title, body, acknowledged)
+internal fun NoticeRow.domain() = Notice(NoticeId(noticeId), PersonId(recipient), title, body, acknowledged)
 
-class RoomStore private constructor(private val db: GameDatabase) : WorldStore, AutoCloseable {
+class RoomStore(private val db: GameDatabase) : WorldStore, AutoCloseable {
     private val dao = db.game()
 
     companion object {
-        fun open(context: Context): RoomStore = RoomStore(
-            Room.databaseBuilder(context.applicationContext, GameDatabase::class.java, "shitu.db").build()
-        )
+        fun open(context: Context): RoomStore {
+            val app = context.applicationContext
+            preserveV1(app)
+            return RoomStore(Room.databaseBuilder(app, GameDatabase::class.java, "shitu.db").build())
+        }
     }
 
     fun initialize(head: WorldHead, notice: Notice) = db.runInTransaction {
@@ -45,11 +47,16 @@ class RoomStore private constructor(private val db: GameDatabase) : WorldStore, 
         db.runInTransaction(Callable { Writer(worldId.value).operation() })
 
     private inner class Writer(val world: String) : WorldWriter {
+        override fun reserved(id: CommandId) = db.months().first(world, id.value) != null
         override fun receipt(id: CommandId) = dao.receipt(world, id.value)?.let {
             CommandReceipt(id, PersonId(it.actor), it.payloadHash, WorldVersion(it.resultVersion),
                 NoticeId(it.resultRef), EventId(it.eventId))
         }
-        override fun head() = dao.head(world)?.domain()
+        override fun head() = dao.head(world)?.domain()?.let { head ->
+            val months = db.months()
+            if (head.running || months.unfinished(world).isNotEmpty() || months.hasPending(world))
+                head.copy(running = true) else head
+        }
         override fun notice(id: NoticeId) = dao.notice(world, id.value)?.domain()
 
         override fun commit(change: Change) {
@@ -69,6 +76,8 @@ class RoomStore private constructor(private val db: GameDatabase) : WorldStore, 
                 "DELIVERED", "ACKNOWLEDGED", rule, command, true))
         }
     }
+
+    fun months(world: WorldId, actor: PersonId, notice: NoticeId) = MonthStore(db, world, actor, notice)
 
     override fun close() = db.close()
 }

@@ -17,6 +17,7 @@ ksp { arg("room.schemaLocation", file("schemas").absolutePath) }
 
 dependencies {
     implementation(project(":core:domain"))
+    implementation(project(":core:simulation"))
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
 }
