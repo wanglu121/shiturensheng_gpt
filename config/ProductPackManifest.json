@@ -14,7 +14,11 @@
     "developmentScope",
     "sha256"
   ],
-  "evidence": [],
+  "evidence": [
+    "gradle -PkernelOnly check",
+    "build/reports/pack-check.txt",
+    ":app:preReleaseBuild -> CONFIG_REQUIRED"
+  ],
   "required": {
     "RANK": "CONFIG_REQUIRED",
     "ENTRY": "CONFIG_REQUIRED",

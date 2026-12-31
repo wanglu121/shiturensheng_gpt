@@ -9,7 +9,7 @@
       "proposal": "唯一月历与七阶段，阶段顺序显式编码",
       "alternative": "直接使用设备日历",
       "rationale": "避免现实时间改变权威状态",
-      "prototypeResult": "待验证",
+      "prototypeResult": "CalendarTest、ScheduleTest：跨年与七阶段顺序通过；完整世界推月仍待开发。",
       "approval": "SPEC"
     },
     {
@@ -20,7 +20,7 @@
       "proposal": "SplitMix64-v1，语义子流独立",
       "alternative": "平台随机数",
       "rationale": "固定向量与子流隔离可检验",
-      "prototypeResult": "待验证",
+      "prototypeResult": "RandomTest：seed 0 三向量与 60 月抽样序列独立交叉核对通过。",
       "approval": "SPEC"
     },
     {
@@ -31,7 +31,7 @@
       "proposal": "调试包使用知悉通知驱动本地事务与投影",
       "alternative": "先做无数据静态页面",
       "rationale": "可验证提交、重入、读档，不引入未决玩法",
-      "prototypeResult": "待验证",
+      "prototypeResult": "API 36 模拟器离线：切页与档案只读；双击后五表各一行；进程重启后数据相等。",
       "approval": "ENGINEERING_ONLY"
     },
     {
@@ -42,7 +42,7 @@
       "proposal": "SHITU-ID-V1；时刻编码为 year:month:PHASE:sequence；十进制序号",
       "alternative": "随机 UUID",
       "rationale": "可跨设备重放且冲突可检测",
-      "prototypeResult": "待验证",
+      "prototypeResult": "CommandTest：固定事件 ID 和规范 JSON 摘要通过；仅覆盖知悉通知。",
       "approval": "ENGINEERING_ONLY"
     }
   ]
