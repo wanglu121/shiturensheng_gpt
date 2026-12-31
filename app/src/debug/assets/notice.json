@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "scope": "DEVELOPMENT_ONLY",
+  "worldId": "m0-notice",
+  "actorId": "reader-1",
+  "seedHex": "0000000000000000",
+  "year": 1,
+  "month": 12,
+  "noticeId": "notice-1",
+  "title": "档案查阅提示",
+  "body": "本月的资料已归档。知悉只记录你收到了这份通知，不会推进月份。"
+}

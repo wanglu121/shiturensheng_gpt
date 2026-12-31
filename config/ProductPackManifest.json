@@ -1,0 +1,39 @@
+{
+  "packId": "m0-notice",
+  "schemaVersion": 1,
+  "ruleVersion": 1,
+  "scope": "DEVELOPMENT_ONLY",
+  "builderVersion": "m0.1",
+  "file": "app/src/debug/assets/notice.json",
+  "sha256": "3aa801580a7921906b8993303433713eb809ff92ea6263ca60b337b9f23bdc07",
+  "hashEncoding": "UTF-8/LF without terminal newline",
+  "checks": [
+    "schema",
+    "reference",
+    "date",
+    "developmentScope",
+    "sha256"
+  ],
+  "evidence": [],
+  "required": {
+    "RANK": "CONFIG_REQUIRED",
+    "ENTRY": "CONFIG_REQUIRED",
+    "TENURE": "CONFIG_REQUIRED",
+    "ORG": "CONFIG_REQUIRED",
+    "POST": "CONFIG_REQUIRED",
+    "AUTH": "CONFIG_REQUIRED",
+    "APPOINT": "CONFIG_REQUIRED",
+    "CAREER": "CONFIG_REQUIRED",
+    "ASSESS": "CONFIG_REQUIRED",
+    "DISCIPLINE": "CONFIG_REQUIRED",
+    "MATTER": "CONFIG_REQUIRED",
+    "CONTENT": "CONFIG_REQUIRED",
+    "INCIDENT": "CONFIG_REQUIRED",
+    "FAMILY": "CONFIG_REQUIRED",
+    "ECONOMY": "CONFIG_REQUIRED",
+    "REGION": "CONFIG_REQUIRED",
+    "RESOURCE": "CONFIG_REQUIRED",
+    "AI": "CONFIG_REQUIRED",
+    "PERFORMANCE": "CONFIG_REQUIRED"
+  }
+}

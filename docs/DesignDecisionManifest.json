@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "decisionId": "D01",
+      "requirementId": "S-0292-00",
+      "confirmedStatus": "CONFIRMED",
+      "goal": "月份与世界时间分离",
+      "proposal": "唯一月历与七阶段，阶段顺序显式编码",
+      "alternative": "直接使用设备日历",
+      "rationale": "避免现实时间改变权威状态",
+      "prototypeResult": "待验证",
+      "approval": "SPEC"
+    },
+    {
+      "decisionId": "D02",
+      "requirementId": "S-0812-00",
+      "confirmedStatus": "CONFIRMED",
+      "goal": "可重放随机",
+      "proposal": "SplitMix64-v1，语义子流独立",
+      "alternative": "平台随机数",
+      "rationale": "固定向量与子流隔离可检验",
+      "prototypeResult": "待验证",
+      "approval": "SPEC"
+    },
+    {
+      "decisionId": "D03",
+      "requirementId": "S-0782-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "最小真实写入闭环",
+      "proposal": "调试包使用知悉通知驱动本地事务与投影",
+      "alternative": "先做无数据静态页面",
+      "rationale": "可验证提交、重入、读档，不引入未决玩法",
+      "prototypeResult": "待验证",
+      "approval": "ENGINEERING_ONLY"
+    },
+    {
+      "decisionId": "D04",
+      "requirementId": "S-0814-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "固定稳定 ID 线格式",
+      "proposal": "SHITU-ID-V1；时刻编码为 year:month:PHASE:sequence；十进制序号",
+      "alternative": "随机 UUID",
+      "rationale": "可跨设备重放且冲突可检测",
+      "prototypeResult": "待验证",
+      "approval": "ENGINEERING_ONLY"
+    }
+  ]
+}
