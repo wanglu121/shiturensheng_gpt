@@ -1,6 +1,13 @@
 # 仕途人生 · Android
 
-M0 0.2.0 是离线开发验证局，**不是正式游戏**。可先知悉通知，也可直接推进时间。点击「推进时间」选择 1、3、12 个月或「到下一个关键事件」，检查目标月份后点「开始推进」。当前没有需要玩家决定的任务，最后一项会在下个月末返回。通知只出现一次，知悉不会推进月份。
+M0 0.3.0 是离线开发验证包，**不是正式游戏**。普通局仍然只有一份通知，可知悉，也可先推进 1、3、12 个月或到下一个关键事件。普通局没有阻断任务，最后一项会停在下个月末。知悉不推进时间。
+
+## 体验关键决定
+
+1. 在案头点「进入决定验证局」→「推进时间」→「到下一个关键事件」→「开始推进」。普通局和验证局分开保存，不向已有普通档添加决定。
+2. 首项选「核对并记录」后，先点「暂时关闭」。点击「查看待决」重新选择并「确认回应」。关闭不提交、不跳过；确认前可放弃未结算进度。
+3. 看到「本次回应已保存」和第二项模拟附件。第一项若用了唯一一份额度，第二项只剩「直接记录」。此时重开应用仍应停在第二项，不能放弃重抽。
+4. 确认第二项后继续原计划。月末在「档案」查回应数和模拟消耗；回到案头点「返回普通局」。每个新计划只在首月触发这两项，模拟额度不代表正式行动资源。
 
 每月独立保存。中断后重新进入案头，选择「继续推进」或放弃尚未结算的进度。已结算月份不会回退。「档案」可看通知和每个月末的知悉状态，每页 12 条。事项、人物、职业与生活仍是空态；不会凭空生成履历或岗位。
 
@@ -35,14 +42,17 @@ adb -s emulator-5682 shell cmd connectivity airplane-mode enable
 adb -s emulator-5682 install "$V1_APK"
 python quality/device_probe.py --out .local/final-old
 python quality/month_probe.py --out .local/final-month
+python quality/decision_probe.py --out .local/final-decision
 ```
 
-第一条脚本从空白应用生成已知悉旧档；第二条自行覆盖安装本次调试包和测试包，校验备份、事务和进程终止边界，再跑界面与分页。只测新装通知时也可在空白实例安装 0.2.0，仅运行第一条脚本。测试包有意终止测试进程，勿安装到用户设备。
+第一条脚本在旧包建档；第二条升级到 0.3.0，安装测试包并复验普通局；第三条检查决定事务、八个进程中断点、双击与世界隔离。测试包会故意终止测试进程，勿安装到玩家设备。
+
+另取一台新建空白 `M0_Verify`（不能复用上一台的数据），完成相同开机检查并启用飞行模式，安装同签名 0.2.0 开发包（127bde0）。先跑 `python quality/device_probe.py`，再跑 `python quality/upgrade_v2_probe.py`。后者会中断正在推进的 12 个月计划、升级、比对八表及旧库备份，并接着完成原计划。四个脚本均接受 `--serial emulator-端口号`。
 
 ## 模块与进度
 
 - `core/domain`：强类型 ID、月历、命令与事件，不引用 Android。
 - `core/simulation`：确定性随机、加权抽样、阶段队列和本局的单月状态机。
-- `core/persistence-room`：版本 1 的五张表不变；自动迁移至 2 前留存已校验原档，新增月运行、去重收件与月度回顾三表。没有破坏性重建。
+- `core/persistence-room`：版本 1 的五张表不变；支持 1 → 2 → 3 自动迁移，升级前留存已校验旧档。2 新增月运行、去重收件和月报；3 新增待决、决定日志及停止标志。没有破坏性重建。
 - `app`：Compose 案头、推进与档案。只有 `src/debug` 有夹具，包名 `cn.shitu.game.dev`。故障注入仅在 `src/androidTest`。
-- [当前进度与下次接续](docs/M0-month-report.md) · [首批报告](docs/M0-report.md) · [两册基线](docs/BASELINE.md) · [追踪矩阵](docs/traceability.csv) · [工程决策](docs/DesignDecisionManifest.json)
+- [当前进度与下次接续](docs/M0-decision-report.md) · [第二批报告](docs/M0-month-report.md) · [首批报告](docs/M0-report.md) · [两册基线](docs/BASELINE.md) · [追踪矩阵](docs/traceability.csv) · [工程决策](docs/DesignDecisionManifest.json)

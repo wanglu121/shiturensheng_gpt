@@ -55,6 +55,17 @@
       "rationale": "缩小崩溃后需要重做的工作，避免半月状态与重复投递。",
       "prototypeResult": "MonthRunTest、MonthProbe 和 month_probe.py 验证无待决夹具的七阶段恢复、月末回滚和重启补投。未验证有待决动作的日志重放。",
       "approval": "ENGINEERING_ONLY"
+    },
+    {
+      "decisionId": "D06",
+      "requirementId": "S-0330-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "确认后崩溃不丢回应、不重复消耗",
+      "proposal": "开发验证局在事项阶段按队列排序暂停，以检查点和有序决定日志校验重建，月末一并发布。",
+      "alternative": "由界面自行保存当前选项或重启整月",
+      "rationale": "选项不是已确认结果；事务同时推进修订并写入效果才能防止重复。",
+      "prototypeResult": "DecisionTest、MonthProbe、decision_probe.py 复核两次待决、八个终止边界与单次模拟扣减；仅覆盖零随机验证任务。",
+      "approval": "ENGINEERING_ONLY"
     }
   ]
 }

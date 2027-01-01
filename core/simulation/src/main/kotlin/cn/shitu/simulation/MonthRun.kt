@@ -5,7 +5,7 @@ import cn.shitu.domain.*
 enum class AdvancePlan(val months: Int) {
     ONE_MONTH(1), THREE_MONTHS(3), TWELVE_MONTHS(12), UNTIL_NEXT_PLAYER_DECISION(1);
 
-    // No blocking task is registered in the development world. The last plan stops next month.
+    // With no blocking task the last plan stops at the next month boundary.
     fun payloadHash() = Digest.hash("""{"plan":"$name","type":"ADVANCE_TIME"}""")
 }
 
@@ -18,10 +18,12 @@ data class MonthSummary(
 }
 
 // A durable cursor is the count of fully completed phases, never the phase about to be written.
-// In this fixture only MONTH_CLOSE has a task. No calls to an RNG, no fabricated world activity.
+// A paused task leaves cursor unchanged. Each durable response advances the staging revision.
 data class MonthRun(
     val base: WorldHead, val notice: Notice, val command: CommandId, val plan: AdvancePlan,
-    val ordinal: Int = 0, val cursor: Int = 0
+    val ordinal: Int = 0, val cursor: Int = 0,
+    val rules: List<DecisionRule> = emptyList(), val journal: List<DecisionReceipt> = emptyList(),
+    val stopAfterMonth: Boolean = false
 ) {
     init {
         require(!base.terminal && base.moment.phase == MonthPhase.MONTH_CLOSE)
@@ -33,19 +35,31 @@ data class MonthRun(
     val remaining = plan.months - ordinal - 1
     val phase = MonthPhase.pipeline.getOrNull(cursor)
     val id = RunId(Digest.stableId(base.seed, "MONTH_RUN", command, base.moment, ordinal.toLong()))
-    val status = when {
+    val revision get() = cursor + journal.size
+    val status get() = when {
+        pending() != null -> "PAUSED_FOR_PLAYER"
         cursor == 0 -> "CREATED"
         phase == null -> "COMMITTING"
         else -> "CHECKPOINTED"
     }
 
-    fun checkpointHash() = Digest.hex(Digest.framed("SHITU-MONTH-V1",
+    private fun phaseHash() = Digest.hex(Digest.framed("SHITU-MONTH-V1",
         base.worldId.value, base.seed.hex64(), base.ruleVersion.value.toString(), base.moment.wire(),
         base.version.value.toString(), target.value.toString(), command.value, plan.payloadHash(),
         id.value, ordinal.toString(), remaining.toString(), cursor.toString(), phase?.code ?: "DONE",
         notice.id.value, notice.recipient.value, notice.acknowledged.toString(), "SplitMix64-v1", "0"))
 
+    fun checkpointHash(): String {
+        val tasks = scheduled()
+        if (tasks.isEmpty() && journal.isEmpty() && !stopAfterMonth) return phaseHash() // v2 compatibility
+        val registry = tasks.map { task -> Digest.hex(Digest.framed("TASK", task.task.value, task.actor.value,
+            task.priority.toString(), task.subject, task.choices.sortedBy { it.name }.joinToString())) }
+        return Digest.hex(Digest.framed("DECISION-CHECKPOINT-V1", phaseHash(), stopAfterMonth.toString(),
+            *registry.toTypedArray(), *journal.map { it.fingerprint() }.toTypedArray()))
+    }
+
     fun step(): MonthRun {
+        check(pending() == null) { "Pending decision" }
         val current = checkNotNull(phase) { "Already at publication boundary" }
         val due = SimulationMoment(date, current, 0)
         val tasks = if (current == MonthPhase.MONTH_CLOSE) {

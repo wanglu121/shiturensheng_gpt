@@ -23,7 +23,7 @@ data class Checkpoint(
 // One call handles a bounded slice of exactly one phase. No world writes or hidden random draws.
 // Callers persist the returned checkpoint and their state delta together; never publish an unfinished month.
 object PhaseQueue {
-    private val order = compareBy<SimulationTask>({ it.dueAt.date }, { it.dueAt.phase.order },
+    internal val order = compareBy<SimulationTask>({ it.dueAt.date }, { it.dueAt.phase.order },
         { it.priority }, { it.dueAt.sequence }, { it.taskId.value })
 
     fun step(

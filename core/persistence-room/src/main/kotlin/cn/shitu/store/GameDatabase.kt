@@ -59,9 +59,10 @@ interface GameDao {
 }
 
 @Database(entities = [HeadRow::class, NoticeRow::class, ReceiptRow::class, OutboxRow::class, AuditRow::class,
-    RunRow::class, InboxRow::class, ReviewRow::class],
-    version = 2, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2)])
+    RunRow::class, InboxRow::class, ReviewRow::class, PendingRow::class, DecisionRow::class],
+    version = 3, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)])
 abstract class GameDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     abstract fun months(): MonthDao
+    abstract fun decisions(): DecisionDao
 }

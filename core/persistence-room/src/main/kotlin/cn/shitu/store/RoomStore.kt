@@ -20,7 +20,7 @@ class RoomStore(private val db: GameDatabase) : WorldStore, AutoCloseable {
     companion object {
         fun open(context: Context): RoomStore {
             val app = context.applicationContext
-            preserveV1(app)
+            preserveBeforeUpgrade(app)
             return RoomStore(Room.databaseBuilder(app, GameDatabase::class.java, "shitu.db").build())
         }
     }
@@ -47,14 +47,15 @@ class RoomStore(private val db: GameDatabase) : WorldStore, AutoCloseable {
         db.runInTransaction(Callable { Writer(worldId.value).operation() })
 
     private inner class Writer(val world: String) : WorldWriter {
-        override fun reserved(id: CommandId) = db.months().first(world, id.value) != null
+        override fun reserved(id: CommandId) = db.months().first(world, id.value) != null ||
+            db.decisions().receipt(world, id.value) != null
         override fun receipt(id: CommandId) = dao.receipt(world, id.value)?.let {
             CommandReceipt(id, PersonId(it.actor), it.payloadHash, WorldVersion(it.resultVersion),
                 NoticeId(it.resultRef), EventId(it.eventId))
         }
         override fun head() = dao.head(world)?.domain()?.let { head ->
             val months = db.months()
-            if (head.running || months.unfinished(world).isNotEmpty() || months.hasPending(world))
+            if (head.running || months.unfinished(world).isNotEmpty() || months.hasPending(world) || db.decisions().pending(world) != null)
                 head.copy(running = true) else head
         }
         override fun notice(id: NoticeId) = dao.notice(world, id.value)?.domain()
@@ -77,7 +78,8 @@ class RoomStore(private val db: GameDatabase) : WorldStore, AutoCloseable {
         }
     }
 
-    fun months(world: WorldId, actor: PersonId, notice: NoticeId) = MonthStore(db, world, actor, notice)
+    fun months(world: WorldId, actor: PersonId, notice: NoticeId,
+        rules: List<cn.shitu.simulation.DecisionRule> = emptyList()) = MonthStore(db, world, actor, notice, rules)
 
     override fun close() = db.close()
 }

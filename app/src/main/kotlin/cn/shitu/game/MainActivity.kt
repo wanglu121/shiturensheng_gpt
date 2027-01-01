@@ -86,7 +86,7 @@ private fun Home(state: DeskState, model: DeskModel) {
                             if (desk.recoveryRequired) Text("当前存档需要恢复，原记录已保留。仅可查看完整月份。", color = colors.error)
                             desk.progress?.let { RunStatus(it, state.busy) }
                             state.outcome?.let { result ->
-                                val latest = desk.reviews.firstOrNull()
+                                val latest = desk.reviews.firstOrNull()?.takeIf { desk.progress == null }
                                 if (latest != null) ReviewCard(latest, view.notice.title, result, model::dismiss)
                                 else Text(result)
                             }
@@ -98,7 +98,13 @@ private fun Home(state: DeskState, model: DeskModel) {
                                     else "历史通知 · 第 ${date.year} 年 ${date.month} 月"
                                 Text(label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                             }
+                            if (state.lab) Text("决定验证局 · 仅使用模拟额度", color = colors.primary)
                             NoticeCard(view, if (!archive && state.writable) model::acknowledge else null)
+                            if (BuildConfig.DEBUG && !archive && state.writable) {
+                                TextButton(onClick = model::switchWorld) {
+                                    Text(if (state.lab) "返回普通局" else "进入决定验证局")
+                                }
+                            }
                             if (archive && desk.reviews.isNotEmpty()) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text("月度回顾", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)

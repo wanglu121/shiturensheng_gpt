@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cn.shitu.domain.*
-import cn.shitu.simulation.AdvancePlan
+import cn.shitu.simulation.*
 import cn.shitu.store.*
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.*
@@ -27,7 +27,7 @@ private fun loadSession(application: Application): Session {
 
 data class DeskState(
     val desk: DeskSnapshot? = null, val busy: Boolean = false, val stopping: Boolean = false,
-    val error: String? = null, val outcome: String? = null, val page: Int = 0, val received: GameDate? = null
+    val error: String? = null, val outcome: String? = null, val page: Int = 0, val received: GameDate? = null, val lab: Boolean = false
 ) {
     val writable get() = desk != null && !desk.terminal && !desk.recoveryRequired &&
         desk.progress == null && error == null && !busy
@@ -39,11 +39,13 @@ class GameApp : Application() {
 
 class DeskModel(application: Application) : AndroidViewModel(application) {
     private val store get() = getApplication<GameApp>().store
-    private val session by lazy { loadSession(application) }
-    private val months by lazy {
-        val (head, notice) = session
-        store.months(head.worldId, notice.recipient, notice.id)
-    }
+    private val prefs = application.getSharedPreferences("development", 0)
+    private var lab = BuildConfig.DEBUG && prefs.getBoolean("decisionLab", false)
+    private val normal by lazy { loadSession(application) }
+    private val session get() = if (!lab) normal else normal.copy(
+        head = normal.head.copy(worldId = WorldId("m0-decision-lab")))
+    private val months get() = store.months(session.head.worldId, session.notice.recipient, session.notice.id,
+        if (lab) labRules(session.notice.recipient) else emptyList())
     private val mutable = MutableStateFlow(DeskState())
     val screen = mutable.asStateFlow()
 
@@ -52,6 +54,26 @@ class DeskModel(application: Application) : AndroidViewModel(application) {
     fun reload() = perform {
         store.initialize(session.head, session.notice)
         readDesk()
+    }
+
+    fun switchWorld() = perform { state ->
+        check(BuildConfig.DEBUG && state.writable)
+        check(prefs.edit().putBoolean("decisionLab", !lab).commit())
+        lab = !lab
+        store.initialize(session.head, session.notice)
+        readDesk()
+    }
+
+    fun respond(command: PauseCommandEnvelope) = perform {
+        val result = months.respond(command)
+        val fresh = readDesk()
+        if (result !is PauseResult.Saved) return@perform fresh.copy(error = "资料有更新，请重新读取后再次确认。")
+        val message = "本次回应已保存"
+        if (fresh.desk?.progress?.pending != null || fresh.desk?.progress == null)
+            return@perform fresh.copy(outcome = message)
+        mutable.update { it.copy(outcome = message, desk = fresh.desk) }
+        val end = advance(fresh.desk)
+        end.copy(outcome = "$message · ${end.outcome.orEmpty()}")
     }
 
     fun showPage(page: Int) = perform { readDesk(page) }
@@ -98,6 +120,7 @@ class DeskModel(application: Application) : AndroidViewModel(application) {
         while (true) {
             currentCoroutineContext().ensureActive()
             val progress = desk.progress ?: break
+            if (progress.pending != null) return DeskState(desk)
             mutable.update { it.copy(desk = desk, page = 0) }
             // Empty months can finish before Compose even presents the stop control.
             // Give the player a chance to stop between months, outside any DB transaction.
@@ -111,6 +134,7 @@ class DeskModel(application: Application) : AndroidViewModel(application) {
         }
         val completed = first.completed + GameCalendar.monthsBetween(start.active.date, desk.active.date)
         val summary = when {
+            lab && first.plan == AdvancePlan.UNTIL_NEXT_PLAYER_DECISION -> "已处理关键决定，完成本月结算。"
             first.plan == AdvancePlan.UNTIL_NEXT_PLAYER_DECISION -> "没有需要决定的事件，已推进至下个月末。"
             completed < first.plan.months -> "已停止后续推进，共完成 $completed 个月。"
             else -> "已完成 $completed 个月的推进。"
@@ -133,7 +157,7 @@ class DeskModel(application: Application) : AndroidViewModel(application) {
         mutable.value = previous.copy(busy = true, stopping = false, error = null, outcome = null)
         viewModelScope.launch {
             mutable.value = try {
-                withContext(Dispatchers.IO) { operation(previous).copy(received = session.head.moment.date) }
+                withContext(Dispatchers.IO) { operation(previous).copy(received = session.head.moment.date, lab = lab) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -143,7 +167,7 @@ class DeskModel(application: Application) : AndroidViewModel(application) {
                     try { months.snapshot() } catch (_: Exception) { null }
                 }
                 DeskState(current, error = "未能完成操作，请重新读取本地记录后再继续。",
-                    received = current?.let { session.head.moment.date })
+                    lab = lab, received = current?.let { session.head.moment.date })
             }
         }
     }

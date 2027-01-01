@@ -15,7 +15,7 @@ def run(mode):
 def interrupt(mode, version, cursor):
     result = run(mode)
     assert f"boundary={mode}:{version}:{cursor}" in result and "Process crashed" in result, result
-    return snapshot(EXTRA, version=2)
+    return snapshot(EXTRA, version=3)
 
 
 def upgrade():
@@ -28,7 +28,7 @@ def upgrade():
     launch()
     assert "已知悉" in page("推进时间")
     shot("upgraded.png")
-    assert snapshot(version=2) == before
+    assert snapshot(version=3) == before
     return before
 
 

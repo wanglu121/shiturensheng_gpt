@@ -10,7 +10,8 @@ data class RunRow(
     val plan: String, val ordinal: Int, val remaining: Int, val baseVersion: Long, val targetVersion: Long,
     val year: Int, val month: Int, val phase: String, val cursor: Int, val revision: Long,
     val ruleVersion: Int, val rngVersion: Int, val checkpointHash: String, val status: String,
-    val acknowledged: Boolean, val eventId: String?, val schemaVersion: Int = 1
+    val acknowledged: Boolean, val eventId: String?, val schemaVersion: Int = 1,
+    @ColumnInfo(defaultValue = "0") val stopAfterMonth: Boolean = false
 )
 
 @Entity(tableName = "inbox", primaryKeys = ["worldId", "consumerId", "eventId"])
@@ -22,6 +23,8 @@ data class ReviewRow(
     val worldId: String, val eventId: String, val actor: String, val version: Long, val year: Int,
     val month: Int, val noticeId: String, val acknowledged: Boolean, val schemaVersion: Int = 1
 )
+
+data class PublishedReview(@Embedded val row: ReviewRow, val responses: Int, val spent: Int)
 
 @Dao
 interface MonthDao {
@@ -69,7 +72,13 @@ interface MonthDao {
         ORDER BY e.worldVersion, e.eventSequence LIMIT 1""")
     fun nextReview(world: String, consumer: String): RunRow?
 
-    @Query("""SELECT r.* FROM month_reviews r JOIN worlds w ON w.worldId=r.worldId AND r.version<=w.version
-        WHERE r.worldId=:world AND r.actor=:actor AND r.noticeId=:notice ORDER BY r.version DESC LIMIT :limit OFFSET :offset""")
-    fun reviews(world: String, actor: String, notice: String, limit: Int, offset: Int): List<ReviewRow>
+    // Aggregate only receipts belonging to the committed run behind each visible review.
+    @Query("""SELECT visible.*, COUNT(d.commandId) AS responses, COALESCE(SUM(d.cost), 0) AS spent FROM (
+        SELECT r.* FROM month_reviews r JOIN worlds w ON w.worldId=r.worldId AND r.version<=w.version
+        WHERE r.worldId=:world AND r.actor=:actor AND r.noticeId=:notice ORDER BY r.version DESC LIMIT :limit OFFSET :offset
+        ) visible JOIN month_runs m ON m.worldId=visible.worldId AND m.eventId=visible.eventId
+            AND m.status='COMMITTED' AND m.targetVersion=visible.version AND m.actor=visible.actor
+        LEFT JOIN decision_journal d ON d.worldId=m.worldId AND d.runId=m.runId AND d.actor=m.actor
+        GROUP BY visible.worldId, visible.eventId ORDER BY visible.version DESC""")
+    fun reviews(world: String, actor: String, notice: String, limit: Int, offset: Int): List<PublishedReview>
 }

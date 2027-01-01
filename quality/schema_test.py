@@ -15,15 +15,31 @@ class SchemaTest(unittest.TestCase):
             tables = json.loads((directory / f"{version}.json").read_text(encoding="utf-8"))["database"]["entities"]
             return {t["tableName"]: t for t in tables}
 
-        first, current = schema(1), schema(2)
+        first, previous, current = schema(1), schema(2), schema(3)
         self.assertEqual(set(first), {"worlds", "notices", "receipts", "outbox", "audit"})
-        self.assertEqual(set(current), set(first) | {"month_runs", "month_reviews", "inbox"})
+        self.assertEqual(set(previous), set(first) | {"month_runs", "month_reviews", "inbox"})
+        self.assertEqual(set(current), set(previous) | {"pending_decisions", "decision_journal"})
+        for name in set(previous) - {"month_runs"}:
+            self.assertEqual(previous[name], current[name])
+        self.assertEqual(previous["month_runs"]["fields"], current["month_runs"]["fields"][:-1])
+        self.assertEqual(current["month_runs"]["fields"][-1]["defaultValue"], "0")
         for name, table in first.items():
             self.assertEqual(table, current[name])
         for table in current.values():
             self.assertIn("worldId", table["primaryKey"]["columnNames"])
             for item in [table] + table.get("indices", []):
                 self.db.execute(item["createSql"].replace("${TABLE_NAME}", table["tableName"]))
+
+    def test_decision_unique_by_command_pending_and_revision(self):
+        sql = ("INSERT INTO decision_journal VALUES (?,?,'run',?,?,'nonce','reader','VERIFY',"
+               "'task','event',1,0,2,1,0,'hash',1)")
+        with self.db:
+            for world in ("A", "B"):
+                self.db.execute(sql, (world, "key", "pending", 3))
+        for collision in [("key", "other", 4), ("new", "pending", 4), ("new", "other", 3)]:
+            with self.assertRaises(sqlite3.IntegrityError), self.db:
+                self.db.execute(sql, ("A", *collision))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM decision_journal").fetchone(), (2,))
 
     def test_inbox_partition_and_duplicate_delivery(self):
         sql = "INSERT INTO inbox VALUES (?, ?, 'event', 1)"
