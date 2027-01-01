@@ -9,7 +9,7 @@
       "proposal": "唯一月历与七阶段，阶段顺序显式编码",
       "alternative": "直接使用设备日历",
       "rationale": "避免现实时间改变权威状态",
-      "prototypeResult": "待验证",
+      "prototypeResult": "CalendarTest、ScheduleTest：跨年与七阶段顺序通过；完整世界推月仍待开发。",
       "approval": "SPEC"
     },
     {
@@ -20,7 +20,7 @@
       "proposal": "SplitMix64-v1，语义子流独立",
       "alternative": "平台随机数",
       "rationale": "固定向量与子流隔离可检验",
-      "prototypeResult": "待验证",
+      "prototypeResult": "RandomTest：seed 0 三向量与 60 月抽样序列独立交叉核对通过。",
       "approval": "SPEC"
     },
     {
@@ -31,7 +31,7 @@
       "proposal": "调试包使用知悉通知驱动本地事务与投影",
       "alternative": "先做无数据静态页面",
       "rationale": "可验证提交、重入、读档，不引入未决玩法",
-      "prototypeResult": "待验证",
+      "prototypeResult": "API 36 模拟器离线：切页与档案只读；双击后五表各一行；进程重启后数据相等。",
       "approval": "ENGINEERING_ONLY"
     },
     {
@@ -42,7 +42,29 @@
       "proposal": "SHITU-ID-V1；时刻编码为 year:month:PHASE:sequence；十进制序号",
       "alternative": "随机 UUID",
       "rationale": "可跨设备重放且冲突可检测",
-      "prototypeResult": "待验证",
+      "prototypeResult": "CommandTest：固定事件 ID 和规范 JSON 摘要通过；仅覆盖知悉通知。",
+      "approval": "ENGINEERING_ONLY"
+    },
+    {
+      "decisionId": "D05",
+      "requirementId": "S-0326-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "仅让完整月份对案头和回顾可见",
+      "proposal": "同一通知局每阶段提交确定性游标；月末先暂存事件，再比较原世界版本并原子发布；按事件去重写入回顾。",
+      "alternative": "启动时重新计算整批月份，或每阶段直接修改正式月份",
+      "rationale": "缩小崩溃后需要重做的工作，避免半月状态与重复投递。",
+      "prototypeResult": "MonthRunTest、MonthProbe 和 month_probe.py 验证无待决夹具的七阶段恢复、月末回滚和重启补投。未验证有待决动作的日志重放。",
+      "approval": "ENGINEERING_ONLY"
+    },
+    {
+      "decisionId": "D06",
+      "requirementId": "S-0330-00",
+      "confirmedStatus": "DESIGN_PROPOSAL",
+      "goal": "确认后崩溃不丢回应、不重复消耗",
+      "proposal": "开发验证局在事项阶段按队列排序暂停，以检查点和有序决定日志校验重建，月末一并发布。",
+      "alternative": "由界面自行保存当前选项或重启整月",
+      "rationale": "选项不是已确认结果；事务同时推进修订并写入效果才能防止重复。",
+      "prototypeResult": "DecisionTest、MonthProbe、decision_probe.py 复核两次待决、八个终止边界与单次模拟扣减；仅覆盖零随机验证任务。",
       "approval": "ENGINEERING_ONLY"
     }
   ]

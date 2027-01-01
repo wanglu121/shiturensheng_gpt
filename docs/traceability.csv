@@ -252,9 +252,9 @@ S-0283-00,S §3.14,考核聚合只读取已提交履职、合规性、事项结�
 S-0285-00,S §3.15,风险线索是信息，不是既成违规事实。统一状态：线索登记→权限与管辖审查→证据收集→事实认定（或证据不足）→责任判定→程序决定→生效/移交/归档；须有回避、补充、终止及复核边界。规则引擎依据新设计且已验证的处分类型、期限、职级与任用限制裁定，缺失配置不能临时写死。若案件正在核查或任用限制生效，候选程序依配置冻结、撤销或延后尚未生效的决定；不能先发放工资、权限后再倒改旧档。仅免职不等于免除公职。责任跟随原决定与个人，业务交接不抹去历史责任；证据不足不能强行判定。围猎、请托等突发事件可拒绝，表现与后果由证据、行为和组织评价形成。专门保留合法报告与回避选择，不将危机设计成必然接受不当要求的关卡。,domain/career,纪律、责任与风险事项闭环,R03–06,职业与任职：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0287-00,S §3.16,玩家退休日到达（退休边界以其当时已生效职级为准；只有严格早于退休边界生效的更高职级任用可以改变退休线，同界或未来拟任不得延后退休），或死亡，或被正式免除公职/失去公职身份，进入终局：CareerEndReason RETIREMENT / DEATH / PUBLIC_SERVICE_LOST。仅免去当前职务、职级调整、待安排或暂时无领导岗位不得终结。终局是一次幂等 finalization：先结算已经完成的期间与应付事项、终止玩家公职有效权限、归档未完成事项与交接、冻结本局、生成可读人生总结。不得继续可玩退休生活，不再推月或接收新操作，只能查阅授权范围内的终局报告和档案、开启新局或读其他有效存档。NPC 退休或不在公职仍有家庭、关系和生活目标，可在玩家生涯中自然出现，但无原岗位现职权力。,domain/career,玩家职业终局与 NPC 生命周期（已确认）,R03–06,职业与任职：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0291-00,S §4.1,本版的权威时间单位为“月”，月内使用确定性的阶段序号，不引入无必要的现实日历精度。日期类型：,domain,GameCalendar,CalendarTest,跨年与同月 / 非法月份和越界,待验证,未验收
-S-0292-00,S §4.1,"data class GameDate(val year: Int, val month: Int) { init { require(year >= 1 && month in 1..12) } } enum class MonthPhase { MONTH_OPEN, ORG_AND_APPOINTMENT, MATTER_AND_PROJECT, NPC_ACTION, INFORMATION_DELIVERY, ASSESSMENT_AND_HOUSEHOLD, MONTH_CLOSE } data class SimulationMoment( val date: GameDate, val phase: MonthPhase, val sequence: Long )",domain,GameCalendar,CalendarTest,跨年与同月 / 非法月份和越界,待验证,未验收
-S-0293-00,S §4.1,所有有期限的规则必须说明按“月份差”还是“完整月数”计算。任期、年龄、退休、项目期限和事项期限统一调用 GameCalendar，禁止模块自行计算月份。生日和任职生效日若新版具体规则要求日级精度，必须在该规则对应的值对象中单独保存；不得混用近似口径。,domain,GameCalendar,CalendarTest,跨年与同月 / 非法月份和越界,待验证,未验收
-S-0294-00,S §4.1,玩家主动推进 1、3、12 个月，或推进至下一个关键事件（无待决事件时到下个月末安全返回，并给出原因）。在前序已结束的阶段执行的决定不因日历推进重复计算。世界时间不随现实时间流动。原子发布新月份以后，各非时间行动可在当前 active 版本内通过独立事务处理；即使日期相同也经顺序序号区分。禁止 UI 浏览、AI 文案、打开档案造成隐式推进或权威随机抽样。,domain,GameCalendar,CalendarTest,跨年与同月 / 非法月份和越界,待验证,未验收
+S-0292-00,S §4.1,"data class GameDate(val year: Int, val month: Int) { init { require(year >= 1 && month in 1..12) } } enum class MonthPhase { MONTH_OPEN, ORG_AND_APPOINTMENT, MATTER_AND_PROJECT, NPC_ACTION, INFORMATION_DELIVERY, ASSESSMENT_AND_HOUSEHOLD, MONTH_CLOSE } data class SimulationMoment( val date: GameDate, val phase: MonthPhase, val sequence: Long )",domain,GameDate / MonthPhase / SimulationMoment,CalendarTest + ScheduleTest,跨年、非法输入与阶段次序,docs/M0-report.md,已通过（基础类型）
+S-0293-00,S §4.1,所有有期限的规则必须说明按“月份差”还是“完整月数”计算。任期、年龄、退休、项目期限和事项期限统一调用 GameCalendar，禁止模块自行计算月份。生日和任职生效日若新版具体规则要求日级精度，必须在该规则对应的值对象中单独保存；不得混用近似口径。,domain,GameCalendar,CalendarTest,完整月、跨年、负偏移、越界,docs/M0-report.md,部分覆盖
+S-0294-00,S §4.1,玩家主动推进 1、3、12 个月，或推进至下一个关键事件（无待决事件时到下个月末安全返回，并给出原因）。在前序已结束的阶段执行的决定不因日历推进重复计算。世界时间不随现实时间流动。原子发布新月份以后，各非时间行动可在当前 active 版本内通过独立事务处理；即使日期相同也经顺序序号区分。禁止 UI 浏览、AI 文案、打开档案造成隐式推进或权威随机抽样。,domain,GameCalendar,CalendarTest,跨年与同月 / 非法月份和越界,docs/M0-month-report.md,部分覆盖
 S-0296-00,S §4.2,世界不能只围绕玩家当前页面运行。按重要性和关联度分层模拟：,simulation,多尺度世界运行 [已确认],R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0297-00,S §4.2,月度重点层：玩家当前岗位、直接相关 Matter、家庭、密切 NPC、近期期限和高风险事项。,simulation,多尺度世界运行 [已确认],R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0298-00,S §4.2,季度关联层：相关部门、上下级组织、主要合作方、重要项目、关系网络和地区变化。,simulation,多尺度世界运行 [已确认],R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -275,20 +275,20 @@ S-0314-00,S §4.4,NPC_ACTION：执行本阶段到期的 NPC 计划；,simulation
 S-0315-00,S §4.4,INFORMATION_DELIVERY：投递到期消息，更新接收者认知；,simulation,PhaseQueue,ScheduleTest,固定顺序 / 同阶段再入与过期任务,待验证,未验收
 S-0316-00,S §4.4,ASSESSMENT_AND_HOUSEHOLD：执行考核、家庭和个人生活的月度结算；,simulation,PhaseQueue,ScheduleTest,固定顺序 / 同阶段再入与过期任务,待验证,未验收
 S-0317-00,S §4.4,MONTH_CLOSE：校验不变量、生成摘要、提交本月版本。,simulation,PhaseQueue,ScheduleTest,固定顺序 / 同阶段再入与过期任务,待验证,未验收
-S-0318-00,S §4.4,"每个阶段内部按 priority ASC, dueAt ASC, stableTaskId ASC 排序；若某规则需要不同优先级，必须由规则定义明确给出，不得依赖数据库返回顺序。阶段内新生成且 dueAt 等于当前阶段的任务，只有声明 samePhaseEligible=true 才能在本阶段继续执行，否则推迟到下一个合法调度点，避免无限递归。",simulation,PhaseQueue,ScheduleTest,固定顺序 / 同阶段再入与过期任务,待验证,未验收
+S-0318-00,S §4.4,"每个阶段内部按 priority ASC, dueAt ASC, stableTaskId ASC 排序；若某规则需要不同优先级，必须由规则定义明确给出，不得依赖数据库返回顺序。阶段内新生成且 dueAt 等于当前阶段的任务，只有声明 samePhaseEligible=true 才能在本阶段继续执行，否则推迟到下一个合法调度点，避免无限递归。",simulation,PhaseQueue,ScheduleTest,优先级、到期序号、任务ID、同阶段再入,docs/M0-report.md,部分覆盖
 S-0319-00,S §4.4,补充：调度任务到期若早于当前游标，按明确 overdue policy 执行或取消；禁止倒拨时钟。时间切换时先确定结算区间、截止点及终局判断。ORG_AND_APPOINTMENT 内先根据有效时点有序核验到龄退休与既定任命；只有真实退休边界之前生效的任命可改变退休线，同一时点优先执行退休守卫。任命生效后，后续事项和 NPC 只读正确权限。财务、家庭、考核月结位于 ASSESSMENT_AND_HOUSEHOLD，项目账款由本阶段规定的到期任务与经济命令结算。跨阶段触发器注册明确 phase，不另起第二条月推进管线。,simulation,PhaseQueue,ScheduleTest,固定顺序 / 同阶段再入与过期任务,待验证,未验收
 S-0321-00,S §4.5,ActionCatalog 必须为每项写操作定义动作、执行者、权限、资源账户、成本计算、是否跨月、前置条件、期限、可否取消、结算点、重复限制、失败返还策略。只读浏览免费；自由发言不自动修改状态，形成可执行命令后才按规则扣成本。每名人物每月有 WORK_CAPACITY（履职）、PERSONAL_CAPACITY（个人事务）及 MONEY/RESOURCES（必要时）；同类预算玩家与 NPC 遵循共同语义。数值单位采用固定整数工作量单位（内部，不是现实小时）；人事、家庭、学习、委托等以不同成本配置参与。TUNING_REQUIRED：普通工作配额、调查精力、个人事务成本根据原型校准。,simulation,玩家行动成本与非强制工作量,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0322-00,S §4.5,不采用旧版八选四、每月固定事件牌组、固定办理次数和强制点满额度。新版真实待办由人物岗位职责、世界事项、上级交办、群众需求、期限和主动事项动态生成；数量动态变化。主界面按优先程度展示与玩家相关的事项，普通事项、常规委托、重大事件与长期项目各有成本及期限；每月可用工作量由岗位和个人处境决定。允许任务少、无重大任务或任务集中出现，不为填定额凭空捏造事件。玩家可委托有权承办者（消耗合理授权/监督资源，被委托者消耗自身资源）、暂缓或按权限转交；没有亲自办理的事项仍按期限规则演进。重要突发事件按优先级插入实际行动队列，并产生合理的时间、风险与其他资源成本；必要时使普通事项延后，由玩家或组织安排后续。主动调查、提案、谈话、在职深造和家庭事务必须有预算或冷却/跨月任务，不允许通过反复自由输入无限修改状态。,simulation,玩家行动成本与非强制工作量,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0323-00,S §4.5,ActionExecution：actionId、actor、kind、costQuoteId、reservedCost、bookedCost、startedAt、dueAt、status、resultRefs。状态 QUOTED→CONFIRMED→RESERVED→RUNNING→COMPLETED／FAILED／CANCELLED。预览不扣费；确认时重新校验权限、预算、目标版本；跨月预留与执行分开，成本按明确结算里程碑扣除一次，取消依规则退还未消耗部分；失败也要记录已发生合理成本。预算耗尽返回可见原因及合法替代方案（委托/下月处理/停止），不展示内部判定权重。新月刷新可用额度前先扣除已排程预留，禁止双重使用。单纯读档、返回 UI 不重置资源。,simulation,玩家行动成本与非强制工作量,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0325-00,S §4.6,"WorldAdvancePlan(ONE_MONTH, THREE_MONTHS, TWELVE_MONTHS, UNTIL_NEXT_PLAYER_DECISION)。一次 plan 锁定本局时间写入，不跳过任何月阶段。一个月的 SimulationRun 包含 runId、baseActiveVersion、targetWorldVersion、stagingRevision、planRemaining、phase、taskCursor、state、rngVersion、ruleVersion、checkpointHash。每个月在不可见 staging 分支执行，baseActiveVersion 为本月起点，targetWorldVersion=base+1。阶段可以拆批并原子提交 checkpoint，但不得将暂存实体、日志、投影、待发事件混入正式版本。",simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0326-00,S §4.6,除受控暂停命令外，模拟进行中禁止普通写命令；加载、查询与叙事只读已发布 active 或专门的受限暂停投影。每阶段提交状态差异、任务、RNG、审计、暂存事件、游标与 stagingRevision。MONTH_CLOSE 完成全部不变量检查后，一个数据库事务比较 baseActiveVersion，更新 activeWorldVersion 指针、标记 run COMMITTED、提交正式事件与发布标志、更新投影索引。Outbox 发送器只扫描已发布版本。失败保留最后完整 active，检查点可恢复；未发布暂存仅由模拟器读取。,simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0327-00,S §4.6,任何普通已提交动作使用 active version 增量；不得让第二次模拟或其它写事务与该 run 并发产生新 active。batch plan 在每次整月发布后再开启下一 run；用户可在安全边界取消剩余计划，不回滚已经发布的月份。,simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0329-00,S §4.7,事件类型 BLOCKING_DECISION / IMPORTANT_NOTICE / BACKGROUND_LOG。只有规则登记的、确实需要玩家决策且具备授权的事件阻断时间。执行需要玩家选择的任务前，先提交该任务前已完成的暂存差异、游标和 PendingPlayerDecision（pendingId、runId、taskId、stagingRevision、actorId、allowedActionIds、visibleSnapshotRefs、issuedAt、status、nonce）。该暂停快照由信息访问规则从 staging 生成，且只暴露当前玩家合法可知内容。它不是正式月报，不能访问未来阶段或其他权威信息。,simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0330-00,S §4.7,"PauseCommandEnvelope = (commandId, worldId, runId, pendingId, expectedStagingRevision, decisionNonce, actorId, typedPayload)。只有该 Pending 显式允许的选择或必要子动作可提交：如确认、补充信息、在权限内调查、提出暂缓。普通命令、跳月、查看全量暂存、修改无关事项全部拒绝。报价及确认仍经过规则守卫；AI 仅提出候选，不拥有 nonce 或执行权。每个命令在单一 staging 事务内写 receipt、动作结果、成本、后果、RNG、待决状态、事件和游标；确认成功后推进 revision，再按是否仍待决恢复同一任务游标。重复 commandId 且同载荷返回原 receipt；同 id 不同载荷拒绝。过期 revision 或 nonce 返回 STALE_DECISION，重新展示合法投影。",simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0331-00,S §4.7,已确认决定在 run 的 durable journal 中保存；进程关闭重开原样恢复。公布前的暂存故障不得丢失已确认决定；有决定时必须从 checkpoint 恢复或使用 journal 逐项重放，不能提供可利用的重新抽样入口。仅未发生已确认暂停动作的 run 可由玩家放弃到 active；重大不可恢复错误将本局置为 RECOVERY_REQUIRED，保留备份及日志，不假装成功。多个关键事件按任务统一排序逐一处理，一件完成不会跳过其他。用户可暂缓仅在模板明确允许时生成后续到期任务和实际成本；否则必须处理，不能跳过。,simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0333-00,S §4.8,SimulationRunStatus：CREATED → RUNNING → PAUSED_FOR_PLAYER / CHECKPOINTED → COMMITTING → COMMITTED；失败分支为 FAILED_RECOVERABLE 或 FAILED_TERMINAL。应用启动时检查未完成 run：可恢复则按暂停日志提示继续；仅无已确认决定可放弃；不可恢复则保留诊断记录并回到最后 active 版本。恢复操作不得重新执行已提交的阶段副作用。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0334-00,S §4.8,验收：在每个阶段写入前后强制模拟进程终止，重启后 activeWorldVersion 必须始终指向完整旧版本或完整新版本，不得出现半月混合状态。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0335-00,S §4.8,故障注入覆盖暂停前、呈现后、确认事务中、receipt 已写后、发布事务前后及投影重建，确认不重复扣资源/不重复任命/不丢待办。终局若在当前月形成，按规则有序提交终局和最终档案，不推进到下一月。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0325-00,S §4.6,"WorldAdvancePlan(ONE_MONTH, THREE_MONTHS, TWELVE_MONTHS, UNTIL_NEXT_PLAYER_DECISION)。一次 plan 锁定本局时间写入，不跳过任何月阶段。一个月的 SimulationRun 包含 runId、baseActiveVersion、targetWorldVersion、stagingRevision、planRemaining、phase、taskCursor、state、rngVersion、ruleVersion、checkpointHash。每个月在不可见 staging 分支执行，baseActiveVersion 为本月起点，targetWorldVersion=base+1。阶段可以拆批并原子提交 checkpoint，但不得将暂存实体、日志、投影、待发事件混入正式版本。",simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md,部分覆盖
+S-0326-00,S §4.6,除受控暂停命令外，模拟进行中禁止普通写命令；加载、查询与叙事只读已发布 active 或专门的受限暂停投影。每阶段提交状态差异、任务、RNG、审计、暂存事件、游标与 stagingRevision。MONTH_CLOSE 完成全部不变量检查后，一个数据库事务比较 baseActiveVersion，更新 activeWorldVersion 指针、标记 run COMMITTED、提交正式事件与发布标志、更新投影索引。Outbox 发送器只扫描已发布版本。失败保留最后完整 active，检查点可恢复；未发布暂存仅由模拟器读取。,simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md,部分覆盖
+S-0327-00,S §4.6,任何普通已提交动作使用 active version 增量；不得让第二次模拟或其它写事务与该 run 并发产生新 active。batch plan 在每次整月发布后再开启下一 run；用户可在安全边界取消剩余计划，不回滚已经发布的月份。,simulation,月推进的唯一晋级与发布模型,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md,部分覆盖
+S-0329-00,S §4.7,事件类型 BLOCKING_DECISION / IMPORTANT_NOTICE / BACKGROUND_LOG。只有规则登记的、确实需要玩家决策且具备授权的事件阻断时间。执行需要玩家选择的任务前，先提交该任务前已完成的暂存差异、游标和 PendingPlayerDecision（pendingId、runId、taskId、stagingRevision、actorId、allowedActionIds、visibleSnapshotRefs、issuedAt、status、nonce）。该暂停快照由信息访问规则从 staging 生成，且只暴露当前玩家合法可知内容。它不是正式月报，不能访问未来阶段或其他权威信息。,simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-decision-report.md,部分覆盖
+S-0330-00,S §4.7,"PauseCommandEnvelope = (commandId, worldId, runId, pendingId, expectedStagingRevision, decisionNonce, actorId, typedPayload)。只有该 Pending 显式允许的选择或必要子动作可提交：如确认、补充信息、在权限内调查、提出暂缓。普通命令、跳月、查看全量暂存、修改无关事项全部拒绝。报价及确认仍经过规则守卫；AI 仅提出候选，不拥有 nonce 或执行权。每个命令在单一 staging 事务内写 receipt、动作结果、成本、后果、RNG、待决状态、事件和游标；确认成功后推进 revision，再按是否仍待决恢复同一任务游标。重复 commandId 且同载荷返回原 receipt；同 id 不同载荷拒绝。过期 revision 或 nonce 返回 STALE_DECISION，重新展示合法投影。",simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-decision-report.md,部分覆盖
+S-0331-00,S §4.7,已确认决定在 run 的 durable journal 中保存；进程关闭重开原样恢复。公布前的暂存故障不得丢失已确认决定；有决定时必须从 checkpoint 恢复或使用 journal 逐项重放，不能提供可利用的重新抽样入口。仅未发生已确认暂停动作的 run 可由玩家放弃到 active；重大不可恢复错误将本局置为 RECOVERY_REQUIRED，保留备份及日志，不假装成功。多个关键事件按任务统一排序逐一处理，一件完成不会跳过其他。用户可暂缓仅在模板明确允许时生成后续到期任务和实际成本；否则必须处理，不能跳过。,simulation,关键事件暂停与玩家命令（P0 修复）,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-decision-report.md,部分覆盖
+S-0333-00,S §4.8,SimulationRunStatus：CREATED → RUNNING → PAUSED_FOR_PLAYER / CHECKPOINTED → COMMITTING → COMMITTED；失败分支为 FAILED_RECOVERABLE 或 FAILED_TERMINAL。应用启动时检查未完成 run：可恢复则按暂停日志提示继续；仅无已确认决定可放弃；不可恢复则保留诊断记录并回到最后 active 版本。恢复操作不得重新执行已提交的阶段副作用。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md;docs/M0-decision-report.md,部分覆盖
+S-0334-00,S §4.8,验收：在每个阶段写入前后强制模拟进程终止，重启后 activeWorldVersion 必须始终指向完整旧版本或完整新版本，不得出现半月混合状态。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md;docs/M0-decision-report.md,部分覆盖
+S-0335-00,S §4.8,故障注入覆盖暂停前、呈现后、确认事务中、receipt 已写后、发布事务前后及投影重建，确认不重复扣资源/不重复任命/不丢待办。终局若在当前月形成，按规则有序提交终局和最终档案，不推进到下一月。,simulation,崩溃恢复状态机,R11/R13/R16,时间与事务：合法路径 / 缺项、越界与重复操作,docs/M0-decision-report.md,部分覆盖
 S-0339-00,S §5.1,NPC 不是静态对话对象。重要 NPC 至少具备：,domain/people,NPC 独立性 [已确认],R09,人物与关系：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0340-00,S §5.1,稳定身份、教育、家庭和履历；,domain/people,NPC 独立性 [已确认],R09,人物与关系：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0341-00,S §5.1,当前岗位及历史任职；,domain/people,NPC 独立性 [已确认],R09,人物与关系：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -631,7 +631,7 @@ S-0728-04,S §10.2,人物与对话 | 已知身份、关系经历、合法联系�
 S-0728-05,S §10.2,生活 | 家庭成员、长期计划、个人账本、深造、抽象健康与生活反馈,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0728-06,S §10.2,治理/项目/财政 | 按角色展示可查项目、指标、授权预算、阶段和资金记录；越权入口不展示保护细节,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0728-07,S §10.2,调查/资料 | 问题、合法渠道、成本提示、确认、来源、证据与不确定性,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0728-08,S §10.2,关键决策 | 暂停原因、当前合法已知内容、候选动作和后果类别，不显示未来或全知事实,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0728-08,S §10.2,关键决策 | 暂停原因、当前合法已知内容、候选动作和后果类别，不显示未来或全知事实,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,docs/M0-decision-report.md,部分覆盖
 S-0728-09,S §10.2,通知及档案 | 消息、任免、历史文书、事项链、履历、回顾；来源与历史时点,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0728-10,S §10.2,终局 | 终局原因、人生总结、履历、家庭与重要决定回顾；仅查看、重开、读其他存档,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0729-00,S §10.2,统一状态 Loading / Empty / NotAuthorized / Error / Ready / NeedsConfirmation / PendingDecision / Terminal。长时推进显示可取消的安全边界、进度、最近完整提交日期；失败显示可恢复/不可恢复原因。确认页说明实际目标、行动、可理解成本、权限与预计时间；禁止用准确晋升概率、隐含属性值、候选内部排名、好感度仪表或公式提示作为攻略。可见的真实金额、日期、职级、年限、资格缺口和已公开评价档位不属于隐藏数值。关注、信任和绩效因果以记录或自然语言反馈呈现。所有写入口必须有取消未确认操作、提交失败提示、重复点击防护和重启恢复。,app,页面结构与必备导航,R22,原生界面：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -651,7 +651,7 @@ S-0736-00,S §11.2,shitu-rensheng-android/ ├── app/ ├── core/ │ �
 S-0737-00,S §11.2,物理 Gradle 模块以此树为基线，不为每个领域强制新增独立模块；organization、people、matter、information、economy、household 为 domain/simulation 内明确 package + 所有权边界，feature 对应 UI。CI 维护模块依赖图、可复现实例与版本锁；实现方式可经工程 ADR 调整，不改产品范围。,persistence-room,模块建议,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0739-00,S §11.3,app 负责启动、导航、主题和依赖装配。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0740-00,S §11.3,feature 依赖领域用例，不直接写数据库。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0741-00,S §11.3,domain 不依赖 Android SDK、Compose、Room、网络或 AI SDK。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0741-00,S §11.3,domain 不依赖 Android SDK、Compose、Room、网络或 AI SDK。,domain,独立 JVM,-PkernelOnly check,无需 Android 解析与构建,docs/M0-report.md,已通过（内核构建）
 S-0742-00,S §11.3,simulation 负责世界推进和规则结算。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0743-00,S §11.3,persistence-room 实现 Repository 接口。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0744-00,S §11.3,integration/llm 只负责模型调用、请求/响应解析和错误处理。,persistence-room,依赖方向,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -668,7 +668,7 @@ S-0747-08,S §11.4,feature | UI、命令发起、投影订阅 | 不直接写权�
 S-0747-09,S §11.4,integration/llm | 模型请求和文本解析 | 不得提交领域命令或事实,persistence-room,模块所有权,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0748-00,S §11.4,people/household 拥有人物目标、家庭与个人状态；career 拥有履历与考核记录，组织服务拥有正式任职及权限。跨域变更通过同一 UnitOfWork 的领域服务协调，单写者只写所属聚合，不用订阅投影补写权威事实。,persistence-room,模块所有权,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0750-00,S §11.5,所有跨模块实体 ID 使用强类型包装，不以裸 String 在领域接口间传递。至少定义：,domain,Ids,RandomTest,同源复现 / 重复序号拒绝,待验证,未验收
-S-0751-00,S §11.5,@JvmInline value class WorldId(val value: String) @JvmInline value class PersonId(val value: String) @JvmInline value class OrganizationId(val value: String) @JvmInline value class PositionId(val value: String) @JvmInline value class AppointmentId(val value: String) @JvmInline value class MatterId(val value: String) @JvmInline value class EventId(val value: String) @JvmInline value class TaskId(val value: String) @JvmInline value class CommandId(val value: String) @JvmInline value class EvidenceId(val value: String) @JvmInline value class FactId(val value: String) @JvmInline value class RuleVersion(val value: Int) @JvmInline value class WorldVersion(val value: Long),domain,Ids,RandomTest,同源复现 / 重复序号拒绝,待验证,未验收
+S-0751-00,S §11.5,@JvmInline value class WorldId(val value: String) @JvmInline value class PersonId(val value: String) @JvmInline value class OrganizationId(val value: String) @JvmInline value class PositionId(val value: String) @JvmInline value class AppointmentId(val value: String) @JvmInline value class MatterId(val value: String) @JvmInline value class EventId(val value: String) @JvmInline value class TaskId(val value: String) @JvmInline value class CommandId(val value: String) @JvmInline value class EvidenceId(val value: String) @JvmInline value class FactId(val value: String) @JvmInline value class RuleVersion(val value: Int) @JvmInline value class WorldVersion(val value: Long),domain,Ids.kt,CalendarTest + CommandTest,ID 非空、版本溢出和命令值类型,docs/M0-report.md,部分覆盖
 S-0752-00,S §11.5,持久化的权威记录必须包含 schemaVersion；规则裁定结果必须记录 ruleVersion。枚举使用稳定的序列化 code，不得依赖 Kotlin enum 的序号。新增字段必须有默认值或迁移；删除/改义字段必须增加迁移版本。所有跨模块 DTO 明确区分“缺省”“未知”“不适用”和“明确为空”。,domain,Ids,RandomTest,同源复现 / 重复序号拒绝,待验证,未验收
 S-0753-00,S §11.5,补足 FactVersionId、RankId、RankAssignmentId、PersonId、RegionId、DepartmentId、CompetitionRoundId、LedgerEntryId、RunId、PendingDecisionId、AssessmentId、RuleId 等；EntityRef 为类型与强类型 ID 的封装，不以未校验裸字符串跨域。所有 ID 存档稳定；禁止随机 UUID/设备时钟影响权威重放。,domain,Ids,RandomTest,同源复现 / 重复序号拒绝,待验证,未验收
 S-0755-00,S §11.6,至少覆盖：,persistence-room,核心实体,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -696,15 +696,15 @@ S-0777-00,S §11.7,来源 Matter / Decision；,persistence-room,事实日志,R12
 S-0778-00,S §11.7,是否由玩家确认。,persistence-room,事实日志,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0779-00,S §11.7,日志用于历史回顾、调试、争议追溯和存档一致性检查。,persistence-room,事实日志,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0781-00,S §11.8,"data class CommandEnvelope<T>( val commandId: CommandId, val worldId: WorldId, val actor: ActorRef, val issuedAt: SimulationMoment, val expectedWorldVersion: WorldVersion, val payload: T ) data class CommandReceipt( val commandId: CommandId, val status: CommandStatus, val resultingWorldVersion: WorldVersion?, val resultRef: String?, val reasonCodes: List<String> )",domain,AcknowledgeNotice,CommandTest,同命令重试 / 异载荷、越权和过期,待验证,未验收
-S-0782-00,S §11.8,执行步骤：以 worldId+commandId 查 receipt；已存在且 canonicalPayloadHash、actor 相同则原样返回；若 id 相同载荷/actor 不同则返回 COMMAND_ID_REUSED；检查 expectedWorldVersion；加载权威状态；执行权限/资格/程序/资源守卫；产生状态差异和 DomainEvent；同一数据库事务内写入状态差异、receipt、Outbox 事件和审计记录；提交后返回。版本冲突返回 WORLD_VERSION_CONFLICT，不得自动覆盖新状态。客户端可重新读取状态并由玩家再次确认，不得偷偷重试具有决策意义的命令。,domain,AcknowledgeNotice,CommandTest,同命令重试 / 异载荷、越权和过期,待验证,未验收
+S-0782-00,S §11.8,执行步骤：以 worldId+commandId 查 receipt；已存在且 canonicalPayloadHash、actor 相同则原样返回；若 id 相同载荷/actor 不同则返回 COMMAND_ID_REUSED；检查 expectedWorldVersion；加载权威状态；执行权限/资格/程序/资源守卫；产生状态差异和 DomainEvent；同一数据库事务内写入状态差异、receipt、Outbox 事件和审计记录；提交后返回。版本冲突返回 WORLD_VERSION_CONFLICT，不得自动覆盖新状态。客户端可重新读取状态并由玩家再次确认，不得偷偷重试具有决策意义的命令。,domain / persistence-room,AcknowledgeNotice / RoomStore,CommandTest + device_probe.py,幂等、版本冲突与权限拒绝,docs/M0-report.md,部分覆盖
 S-0783-00,S §11.8,普通 CommandEnvelope 只适用于 active：在世界无进行中的 run 时执行，接受后原子递增 activeWorldVersion。暂停命令采用第4章专门 PauseCommandEnvelope 和 stagingRevision，不复用 active expectedWorldVersion。行政、事项、调查、家庭和经济等重要变更以明确的 UseCase/DomainCommand 发起；命令执行所属事务确认后才可以给 UI 显示成功。CommandReceipt 扩展 payloadHash、scope(ACTIVE/STAGING)、runId、stageRevision、reasonCodes、resultRef、eventRefs，稳定错误码不得从未授权内部详情反推保护数据。普通查询必须无状态、副作用和随机调用；报价、确认与提交分开。,domain,AcknowledgeNotice,CommandTest,同命令重试 / 异载荷、越权和过期,待验证,未验收
-S-0785-00,S §11.9,"使用 Room/SQLite 单一世界写入服务及一致事务。普通命令：状态差异、receipt、事件、RNG、审计和必要关联关系原子提交。月阶段：同一 staging 版本内原子写差异、任务、游标、暂存事件、checkpoint；active 指针切换之前所有新事件不可见。表主键/索引必须包含 worldId；需要版本隔离的实体采用 (worldId, entityId, validWorldVersion/branch) 或等价 MVCC/复制写入策略，不得覆盖 active 行让 UI 看到半个月。跨阶段读取统一 WorldReadContext(activeVersion 或 runId+revision)，禁止 SQL 查询未带上下文读最新物理行。正式查询通过访问权限过滤后投影。",persistence-room,RoomStore,CommandTest + 设备回归,原子写入 / 故障回滚不留事件,待验证,未验收
+S-0785-00,S §11.9,"使用 Room/SQLite 单一世界写入服务及一致事务。普通命令：状态差异、receipt、事件、RNG、审计和必要关联关系原子提交。月阶段：同一 staging 版本内原子写差异、任务、游标、暂存事件、checkpoint；active 指针切换之前所有新事件不可见。表主键/索引必须包含 worldId；需要版本隔离的实体采用 (worldId, entityId, validWorldVersion/branch) 或等价 MVCC/复制写入策略，不得覆盖 active 行让 UI 看到半个月。跨阶段读取统一 WorldReadContext(activeVersion 或 runId+revision)，禁止 SQL 查询未带上下文读最新物理行。正式查询通过访问权限过滤后投影。",persistence-room,RoomStore,device_probe.py + schema_test.py,active 写入及重复主键回滚；未验暂存,docs/M0-report.md,部分覆盖
 S-0786-00,S §11.9,"命令产生 OutboxEntry(eventId, worldId, worldVersion, eventSequence, payloadVersion, ruleVersion, causationId, correlationId, occurredAt, payload, visibilityState)。active 普通命令在提交时设 PUBLISHED；staging 事件设 PENDING_PUBLICATION，MONTH_CLOSE 与 active 指针在同一事务发布整个批次并建立稳定 eventSequence。消费者只读已 PUBLISHED 且版本不超过 active；发布后按 worldVersion,eventSequence 串行处理同一个 world，不承诺跨 world 排序。Inbox 唯一键 (worldId,consumerId,eventId)，登记与投影更新同事务；重复投递返回已处理。消费者失败可重试、隔离与修复投影，不反向篡改源事实。暂存事件异常或 run 取消不产生任何正式可见事件。已完成 command receipt 的重试不得产生第二组事件。",persistence-room,RoomStore,CommandTest + 设备回归,原子写入 / 故障回滚不留事件,待验证,未验收
 S-0787-00,S §11.9,原子边界：决策/后果/Matter；任职结束与开始/权限/履历/事项移交；预算和账本/项目阶段；调查结果/证据/相关事项；人物互动/双方记忆及资源；关键决策/游标/成本；月终发布。任意不变量违反整笔事务回滚，不以“UI 已成功”掩盖失败。,persistence-room,RoomStore,CommandTest + 设备回归,原子写入 / 故障回滚不留事件,待验证,未验收
 S-0789-00,S §11.10,存档有 schema 版本和规则版本。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0790-00,S §11.10,支持启动时校验、备份、恢复和迁移。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0791-00,S §11.10,写入采用事务和安全替换策略。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0792-00,S §11.10,应用切后台、进程被系统回收或设备重启后，恢复到最后一个完整提交点。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0792-00,S §11.10,应用切后台、进程被系统回收或设备重启后，恢复到最后一个完整提交点。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md,部分覆盖
 S-0793-00,S §11.10,迁移失败不得覆盖原存档。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0794-00,S §11.10,存档导出不包含 API Key。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0795-00,S §11.10,重要事实不能只保存在内存或 AI 对话历史中。,persistence-room,存档,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -716,24 +716,24 @@ S-0801-00,S §11.11,大型档案分页加载；,persistence-room,长存档与查
 S-0802-00,S §11.11,EventProjection 可缓存并按事实版本失效；,persistence-room,长存档与查询性能,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0803-00,S §11.11,缓存不得成为权威状态；,persistence-room,长存档与查询性能,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0804-00,S §11.11,归档只压缩可重建摘要，不能删除关键事实、责任、证据和决定；,persistence-room,长存档与查询性能,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0805-00,S §11.11,每次存档迁移先备份，失败保留原版本。,persistence-room,长存档与查询性能,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0805-00,S §11.11,每次存档迁移先备份，失败保留原版本。,persistence-room,长存档与查询性能,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,docs/M0-month-report.md,部分覆盖
 S-0807-00,S §11.12,每次推进按第4章保存 SimulationRun：runId、commandId、startDate、targetDate、status、currentPhase、checkpoint、ruleVersion、rngSnapshot、startedAt、committedAt、failureCode。应用崩溃后只允许恢复到最近完整提交点，或从受控 checkpoint 继续；不得重复执行已提交的幂等任务。,persistence-room,恢复、崩溃与可观测性,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0808-00,S §11.12,指标至少包括：每月模拟耗时、各阶段耗时、NPC 调度数、Matter 触发数、事件队列长度、数据库事务耗时、内存峰值、存档体积、恢复成功率、异常数。日志禁止包含 API Key 和无关敏感内容。,persistence-room,恢复、崩溃与可观测性,R12–14/R20,领域与存储：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0812-00,S §12.1,采用 SplitMix64-v1，state 为无符号64位（Kotlin ULong 或等价 Long 按位运算，溢出取模 2^64）。每次 draw：state += 0x9E3779B97F4A7C15；z=state；z=(z xor (z ushr 30))*0xBF58476D1CE4E5B9；z=(z xor (z ushr 27))*0x94D049BB133111EB；return z xor (z ushr 31)。固定测试向量 seed=0 前三次输出依次为 e220a8397b1dcdaf、6e789e6aa1b965f4、06c45d188009454f。不得依据平台随机实现。,simulation,SplitMix64,RandomTest,黄金向量 / 零权重与越界,待验证,未验收
-S-0813-00,S §12.1,"派生键定义：SHA-256(固定域标签 UTF-8：SHITU-RNG-V1 + 5个长度前缀字段)。字段顺序 worldSeedHex（16位小写）、rngAlgorithmVersion（十进制）、subsystemId、stableEntityId、purposeId；每字段编码为 4 字节无符号大端长度 + UTF-8 字节；SHA-256 前8字节按无符号大端作为初始 state。purposeId 为声明式稳定语义键，抽样 counter 自增而不是为每次任意生成新用途；随机子流独立存 state/drawIndex，重要抽样写入审计。世界生成、开局岗位、NPC_DECISION、CAREER_EVENT、MATTER_BRANCH、HOUSEHOLD、CONTENT_VARIATION 各域隔离。显示叙述随机另域，不得影响权威状态。整数上界抽样使用无偏 rejection sampling；概率和权重使用明确的固定整数单位与边界，[0,total) 累加选择，零权重排除。禁止用浮点平台差异隐式改变分支。",simulation,SplitMix64,RandomTest,黄金向量 / 零权重与越界,待验证,未验收
-S-0814-00,S §12.1,稳定 ID 用 SHA-256(域标签 + 同样长度前缀的 worldSeed、namespace、creatorStableId、simulationMoment、localOrdinal) 的前16字节十六进制，保证重复重放同 ID；冲突、序号重用必须失败而非随机改 ID。外部 UI 传 commandId 可以不确定，但重放时使用已记录 command 序列；权威派生 ID 不依靠系统时间、线程调度或随机 UUID。事件摘要以规范 JSON 生成：UTF-8/NFC、对象键按 UTF-8 字节序、整数十进制、禁止非有限浮点、稳定枚举 code、列表按明确领域序（集合排序）、统一 null/未知/缺省语义、去除 UI、现实耗时、日志和叙述字段，再 SHA-256。固定字段范围须通过 golden fixture 锁定。版本变化有保留或迁移基线。,simulation,SplitMix64,RandomTest,黄金向量 / 零权重与越界,待验证,未验收
+S-0812-00,S §12.1,采用 SplitMix64-v1，state 为无符号64位（Kotlin ULong 或等价 Long 按位运算，溢出取模 2^64）。每次 draw：state += 0x9E3779B97F4A7C15；z=state；z=(z xor (z ushr 30))*0xBF58476D1CE4E5B9；z=(z xor (z ushr 27))*0x94D049BB133111EB；return z xor (z ushr 31)。固定测试向量 seed=0 前三次输出依次为 e220a8397b1dcdaf、6e789e6aa1b965f4、06c45d188009454f。不得依据平台随机实现。,simulation,SplitMix64,RandomTest,零种子黄金向量及断点恢复,docs/M0-report.md,已通过（算法向量）
+S-0813-00,S §12.1,"派生键定义：SHA-256(固定域标签 UTF-8：SHITU-RNG-V1 + 5个长度前缀字段)。字段顺序 worldSeedHex（16位小写）、rngAlgorithmVersion（十进制）、subsystemId、stableEntityId、purposeId；每字段编码为 4 字节无符号大端长度 + UTF-8 字节；SHA-256 前8字节按无符号大端作为初始 state。purposeId 为声明式稳定语义键，抽样 counter 自增而不是为每次任意生成新用途；随机子流独立存 state/drawIndex，重要抽样写入审计。世界生成、开局岗位、NPC_DECISION、CAREER_EVENT、MATTER_BRANCH、HOUSEHOLD、CONTENT_VARIATION 各域隔离。显示叙述随机另域，不得影响权威状态。整数上界抽样使用无偏 rejection sampling；概率和权重使用明确的固定整数单位与边界，[0,total) 累加选择，零权重排除。禁止用浮点平台差异隐式改变分支。",simulation,SplitMix64.derive / choose,RandomTest,固定派生向量、子流隔离、无偏拒绝与零权重,docs/M0-report.md,部分覆盖
+S-0814-00,S §12.1,稳定 ID 用 SHA-256(域标签 + 同样长度前缀的 worldSeed、namespace、creatorStableId、simulationMoment、localOrdinal) 的前16字节十六进制，保证重复重放同 ID；冲突、序号重用必须失败而非随机改 ID。外部 UI 传 commandId 可以不确定，但重放时使用已记录 command 序列；权威派生 ID 不依靠系统时间、线程调度或随机 UUID。事件摘要以规范 JSON 生成：UTF-8/NFC、对象键按 UTF-8 字节序、整数十进制、禁止非有限浮点、稳定枚举 code、列表按明确领域序（集合排序）、统一 null/未知/缺省语义、去除 UI、现实耗时、日志和叙述字段，再 SHA-256。固定字段范围须通过 golden fixture 锁定。版本变化有保留或迁移基线。,domain,Digest / DomainEvent,CommandTest,知悉事件 ID、规范 JSON 固定摘要,docs/M0-report.md,部分覆盖
 S-0816-00,S §12.2,每个随机调用必须声明稳定且不可跨语义复用的 purposeId；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0817-00,S §12.2,不得使用全局单一 RNG；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0818-00,S §12.2,不得依赖 Map/Set/数据库无序遍历；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0819-00,S §12.2,候选列表在抽样前按稳定 ID 排序；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0820-00,S §12.2,新增纯文本、UI 动画或日志不得改变任何权威随机结果；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0821-00,S §12.2,每个子流独立保存状态/计数；,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
-S-0822-00,S §12.2,测试必须验证新增另一个子系统的随机调用不会改变既有子系统结果。,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
+S-0822-00,S §12.2,测试必须验证新增另一个子系统的随机调用不会改变既有子系统结果。,simulation,SplitMix64.derive,RandomTest,有无叙述子流的 60 个月抽样哈希一致,docs/M0-report.md,已通过（内核夹具）
 S-0823-00,S §12.2,建议用黄金向量测试算法实现，用相同 seed + 相同规则版本做 60 个月重放，比较权威事件摘要哈希。,simulation,RandomStream,RandomTest,重放 / 跨域扰动,待验证,未验收
 S-0825-00,S §12.3,NPC 计划、Matter 到期、消息投递、任职生效、考核和家庭事件统一进入 SimulationTask，不再维护彼此独立且语义不明的队列。,simulation,PhaseQueue,ScheduleTest,入队排序 / 重复键、超限续跑,待验证,未验收
 S-0826-00,S §12.3,"enum class TaskStatus { SCHEDULED, RUNNING, COMPLETED, CANCELLED, FAILED } data class SimulationTask( val taskId: TaskId, val worldId: WorldId, val taskType: String, val ownerType: String, val ownerId: String, val dueAt: SimulationMoment, val priority: Int, val stableOrderKey: String, val samePhaseEligible: Boolean, val retryPolicyId: String, val idempotencyKey: String, val payloadVersion: Int, val payload: String, val status: TaskStatus, val retryCount: Int )",simulation,PhaseQueue,ScheduleTest,入队排序 / 重复键、超限续跑,待验证,未验收
 S-0827-00,S §12.3,"数据库对 (worldId, idempotencyKey) 建唯一约束。任务处理器必须幂等。任务成功与任务状态 COMPLETED 在同一事务提交。失败按任务声明的 retry policy 处理；达到上限进入隔离队列，不得阻塞其他无关任务。取消任务必须记录原因和发起者。重排任务通过取消旧任务并创建新任务完成，不允许静默覆盖历史。",simulation,PhaseQueue,ScheduleTest,入队排序 / 重复键、超限续跑,待验证,未验收
-S-0828-00,S §12.3,统一排序：先按到期月份和阶段（依第4章固定流水线），在本阶段按 priority ASC、dueAt ASC、stableTaskId ASC；stableOrderKey 必须与 stableTaskId 规则一致，不允许不同处理器重排。任务按 worldId+idempotencyKey 唯一，任务与新生成的任务在对应 staging 事务内提交；当阶段同源重复进入时禁止无限再入，设置明确步数/深度预算并保存 continuation cursor，任何未完成关键任务不得被静默退出。跨世界独立。重复任务失败按重试政策区分已确认的业务拒绝（正常完成并产生原因）、可恢复基础设施故障、不可恢复配置错误（阻断相应正式推进）。失败隔离不影响无关任务，但若破坏当前月必要不变量或缺失关键状态，禁止发布该月。,simulation,PhaseQueue,ScheduleTest,入队排序 / 重复键、超限续跑,待验证,未验收
+S-0828-00,S §12.3,统一排序：先按到期月份和阶段（依第4章固定流水线），在本阶段按 priority ASC、dueAt ASC、stableTaskId ASC；stableOrderKey 必须与 stableTaskId 规则一致，不允许不同处理器重排。任务按 worldId+idempotencyKey 唯一，任务与新生成的任务在对应 staging 事务内提交；当阶段同源重复进入时禁止无限再入，设置明确步数/深度预算并保存 continuation cursor，任何未完成关键任务不得被静默退出。跨世界独立。重复任务失败按重试政策区分已确认的业务拒绝（正常完成并产生原因）、可恢复基础设施故障、不可恢复配置错误（阻断相应正式推进）。失败隔离不影响无关任务，但若破坏当前月必要不变量或缺失关键状态，禁止发布该月。,simulation,PhaseQueue,ScheduleTest,排序与续跑；未验完整暂存事务,docs/M0-report.md,部分覆盖
 S-0830-00,S §12.4,采用事件驱动优先、时间批处理兜底：,simulation,分层模拟和预算管理,R15,随机与调度：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0831-00,S §12.4,当前岗位/直接相关 Matter/家庭/关键 NPC：月度精细模拟；,simulation,分层模拟和预算管理,R15,随机与调度：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0832-00,S §12.4,相关组织、地区和合作网络：季度或相关事件触发；,simulation,分层模拟和预算管理,R15,随机与调度：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -787,7 +787,7 @@ S-0881-00,S §13.6,重大后果应有过程和反馈，不应只弹出结算数�
 S-0883-00,S §13.7,ContentCoverageMatrix: systemId、levelId、positionCategory、role、matterType、stage、optionKind、sourceTemplateId、testId。必测：普通办件、需补材料事项、跨部门协作、长期事项、委托/交接、复杂后果、突发关键事件、合法拒绝与程序异议、角色视角冲突、AI关闭时可完成、终局归档。不得以模板数量代替完整流程或通过随机拼接伪造深度。每个系统至少一条可从立案至关闭并跨月/跨岗追踪的事项链；所有必要职业类别有可操作内容，所有新版已确认突发类型有测试或明确阻断状态。全生涯测试记录重复率、空待办比例、重要事件频率的基线；阈值 TUNING_REQUIRED，经实际试玩后冻结。,content,发布前最低内容覆盖,R17/R19,内容门禁：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0887-00,S §14.1,完整产品范围不因阶段交付而缩减。允许开发夹具先行验证纯规则，不要求所有数据齐备才写基础代码；正式产品门禁不得使用开发夹具替代已验证的新版配置与原创内容。,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0888-00,S §14.1,阶段 | 建设任务 | 进入下一阶段的证据,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
-S-0888-01,S §14.1,M0 基础工程 | Android Kotlin/Compose、Room、领域模块、CI、声明式数据 schema、ID/日期/RNG/命令/任务/事件、事务测试 | JVM 可独立验证；可构建安装的骨架；基础契约全过,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
+S-0888-01,S §14.1,M0 基础工程 | Android Kotlin/Compose、Room、领域模块、CI、声明式数据 schema、ID/日期/RNG/命令/任务/事件、事务测试 | JVM 可独立验证；可构建安装的骨架；基础契约全过,工程,M0 开发切片,check + assembleDebug + device_probe.py,安装与离线知悉闭环；不等于完整 M0,docs/M0-report.md,部分覆盖
 S-0888-02,S §14.1,M1 新版组织配置与世界 | DesignDecisionManifest、ProductPackManifest、组织与职级、岗位席位、人物、生成、初始事实及权限 | 开发夹具能初始化；正式数据使用 VERIFIED；组织历史不变量全部过,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0888-03,S §14.1,M2 职业与人物闭环 | 学历开局、任用与考核、NPC 目标、历史/关系、家庭基线、终局 | 五次开局、实际人事、NPC 非玩家依赖、公平与生涯状态机测试,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
 S-0888-04,S §14.1,M3 事项与信息闭环 | MatterType、权限、证据、项目及责任、离线基础操作；月度暂停与恢复 | 一条实际跨月事项闭环，关键事件暂停/恢复、角色信息隔离测试,quality,唯一里程碑路线,R21/R23/R25,验收与发布：合法路径 / 缺项、越界与重复操作,待验证,未验收
@@ -847,16 +847,16 @@ R07,S §14.10,R07 | Matter 生命周期 | 不合法转换拒绝；跨月、跨�
 R08,S §14.10,R08 | 项目财政 | 所有变动有流水；资金与阶段原子；调离不丢项目；个人与公共账本严格隔离,quality,统一关键回归与故障测试,R08,所有变动有流水；资金与阶段原子；调离不丢项目；个人与公共账本严格隔离,待验证,未验收
 R09,S §14.10,R09 | NPC 独立性 | 玩家连续12月不干预仍有合理变化，人物分层升降保持历史，不给玩家额外候选资格,quality,统一关键回归与故障测试,R09,玩家连续12月不干预仍有合理变化，人物分层升降保持历史，不给玩家额外候选资格,待验证,未验收
 R10,S §14.10,R10 | 信息与调查 | 动作/访问权分离；同源转述不累加独立证据；历史事实更正不倒写旧认知,quality,统一关键回归与故障测试,R10,动作/访问权分离；同源转述不累加独立证据；历史事实更正不倒写旧认知,待验证,未验收
-R11,S §14.10,R11 | 月度暂停 | 暂存事件不可被正式查询；只可用 nonce 在相同游标处理待决；过期 revision 拒绝；重启保持待决,quality,统一关键回归与故障测试,R11,暂存事件不可被正式查询；只可用 nonce 在相同游标处理待决；过期 revision 拒绝；重启保持待决,待验证,未验收
-R12,S §14.10,R12 | 命令幂等 | commandId+相同 payloadHash 返回原 receipt；同id异载荷拒绝；过期 active version 拒绝,quality,统一关键回归与故障测试,R12,commandId+相同 payloadHash 返回原 receipt；同id异载荷拒绝；过期 active version 拒绝,待验证,未验收
-R13,S §14.10,R13 | 事务/恢复 | 阶段、暂停确认、月终发布前后杀进程；未发布事件不被消费；确认无重复、副作用无丢失,quality,统一关键回归与故障测试,R13,阶段、暂停确认、月终发布前后杀进程；未发布事件不被消费；确认无重复、副作用无丢失,待验证,未验收
+R11,S §14.10,R11 | 月度暂停 | 暂存事件不可被正式查询；只可用 nonce 在相同游标处理待决；过期 revision 拒绝；重启保持待决,quality,统一关键回归与故障测试,R11,暂存事件不可被正式查询；只可用 nonce 在相同游标处理待决；过期 revision 拒绝；重启保持待决,docs/M0-month-report.md;docs/M0-decision-report.md,部分覆盖
+R12,S §14.10,R12 | 命令幂等 | commandId+相同 payloadHash 返回原 receipt；同id异载荷拒绝；过期 active version 拒绝,domain / persistence-room,AcknowledgeNotice,CommandTest + device_probe.py,知悉命令重入、异载荷、冲突与双击,docs/M0-report.md,部分覆盖
+R13,S §14.10,R13 | 事务/恢复 | 阶段、暂停确认、月终发布前后杀进程；未发布事件不被消费；确认无重复、副作用无丢失,quality,统一关键回归与故障测试,R13,阶段、暂停确认、月终发布前后杀进程；未发布事件不被消费；确认无重复、副作用无丢失,docs/M0-month-report.md;docs/M0-decision-report.md,部分覆盖
 R14,S §14.10,R14 | Event Outbox | 多次投递只应用一次；版本序列完整；投影删除可重建；不反写事实,quality,统一关键回归与故障测试,R14,多次投递只应用一次；版本序列完整；投影删除可重建；不反写事实,待验证,未验收
-R15,S §14.10,R15 | 统一 RNG | 测试向量一致；同 seed/配置/命令序列重复60个月权威摘要一致；UI/AI不影响权威随机,quality,统一关键回归与故障测试,R15,测试向量一致；同 seed/配置/命令序列重复60个月权威摘要一致；UI/AI不影响权威随机,待验证,未验收
-R16,S §14.10,R16 | 行动资源 | 预览不扣费；跨月预留/取消/失败一致；重复点击不扣两次；额度不足返回合法替代,quality,统一关键回归与故障测试,R16,预览不扣费；跨月预留/取消/失败一致；重复点击不扣两次；额度不足返回合法替代,待验证,未验收
-R17,S §14.10,R17 | 数据门禁 | 未验证必需配置阻断正式新局，开发夹具明显隔离；无数据不生成假岗位,quality,统一关键回归与故障测试,R17,未验证必需配置阻断正式新局，开发夹具明显隔离；无数据不生成假岗位,待验证,未验收
+R15,S §14.10,R15 | 统一 RNG | 测试向量一致；同 seed/配置/命令序列重复60个月权威摘要一致；UI/AI不影响权威随机,simulation,SplitMix64,RandomTest,内核黄金向量和 60 个月抽样，非完整世界,docs/M0-report.md,部分覆盖
+R16,S §14.10,R16 | 行动资源 | 预览不扣费；跨月预留/取消/失败一致；重复点击不扣两次；额度不足返回合法替代,quality,统一关键回归与故障测试,R16,预览不扣费；跨月预留/取消/失败一致；重复点击不扣两次；额度不足返回合法替代,docs/M0-decision-report.md,部分覆盖
+R17,S §14.10,R17 | 数据门禁 | 未验证必需配置阻断正式新局，开发夹具明显隔离；无数据不生成假岗位,工程,ProductPackManifest,packCheck + :app:preReleaseBuild,夹具隔离，正式包 CONFIG_REQUIRED,docs/M0-report.md,部分覆盖
 R18,S §14.10,R18 | 离线等价 | 无API Key/断网：六系统关键操作、调查、任用、家庭、项目与终局仍可运行,quality,统一关键回归与故障测试,R18,无API Key/断网：六系统关键操作、调查、任用、家庭、项目与终局仍可运行,待验证,未验收
 R19,S §14.10,R19 | 六系统与五级覆盖 | 适用矩阵逐条认证；各系统完整事项链并能操作；不要求虚构非法机构。纪委监委合署不重复计人；兼任分职生效，单职不得越权,quality,统一关键回归与故障测试,R19,适用矩阵逐条认证；各系统完整事项链并能操作；不要求虚构非法机构。纪委监委合署不重复计人；兼任分职生效，单职不得越权,待验证,未验收
-R20,S §14.10,R20 | 新局/长期存档 | 阶段断点恢复、迁移失败保留原档、导出无密钥、读档不重抽、版本兼容,quality,统一关键回归与故障测试,R20,阶段断点恢复、迁移失败保留原档、导出无密钥、读档不重抽、版本兼容,待验证,未验收
+R20,S §14.10,R20 | 新局/长期存档 | 阶段断点恢复、迁移失败保留原档、导出无密钥、读档不重抽、版本兼容,quality,统一关键回归与故障测试,R20,阶段断点恢复、迁移失败保留原档、导出无密钥、读档不重抽、版本兼容,docs/M0-month-report.md,部分覆盖
 R21,S §14.10,R21 | 终局完整生涯 | 固定多seed从真实新局自然推进直至退休/其他终局；不抬高变量作弊；关键稀有分支专项构造验证,quality,统一关键回归与故障测试,R21,固定多seed从真实新局自然推进直至退休/其他终局；不抬高变量作弊；关键稀有分支专项构造验证,待验证,未验收
 R22,S §14.10,R22 | UI/内容 | 竖屏、系统字号放大、长文本滚动、权限原因不泄漏、无无效选项、关键操作无误触,quality,统一关键回归与故障测试,R22,竖屏、系统字号放大、长文本滚动、权限原因不泄漏、无无效选项、关键操作无误触,待验证,未验收
 R23,S §14.10,R23 | 性能和规模 | 目标 Android 设备上记录启动、推进、恢复、内存峰值、存档大小、任务与内容重复；达已冻结基线,quality,统一关键回归与故障测试,R23,目标 Android 设备上记录启动、推进、恢复、内存峰值、存档大小、任务与内容重复；达已冻结基线,待验证,未验收
@@ -972,14 +972,14 @@ UI-0015-07,UI §1,终局停止新行动 | 退休、死亡或失去公职后仅�
 UI-0015-08,UI §1,核心离线可玩 | 所有重要动作均有表单或选项；AI 对话不是必经入口,app,体验目标与规则边界,UX06,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0017-00,UI §1,设计评审采用三个尺度：第一次进入能否辨认当前处境；一条行动能否完成“了解情况—确认意图—看到结果”；长期游玩后能否找回人物和事项的历史。不能把“按钮都存在”当作体验通过。,app,体验目标与规则边界,UX06,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0018-00,UI §1,本册不锁定年龄、年限、退休线、晋升概率、行动成本和事件供给量。页面中的示例名称、年月及情境是演示夹具，不能直接成为正式平衡参数。,app,体验目标与规则边界,UX06,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0021-00,UI §2,底部固定五个主入口，文字标签始终显示。V1.3.1 的全部核心入口得到保留：“工作台”显示为“案头”，“组织/职业”归入“职业”，“档案/设置”通过顶部常驻入口到达。入口合并不删减功能。,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0021-00,UI §2,底部固定五个主入口，文字标签始终显示。V1.3.1 的全部核心入口得到保留：“工作台”显示为“案头”，“组织/职业”归入“职业”，“档案/设置”通过顶部常驻入口到达。入口合并不删减功能。,app,Home,device_probe.py,五主入口可切换，档案可进入并返回；非完整业务,docs/M0-report.md,部分覆盖
 UI-0022-00,UI §2,主入口 | 第一层内容 | 二级与关联入口,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0022-01,UI §2,案头 | 月份、有效任职、关键待办、近期变化、时间推进 | 关键决定、通知、月报、当前职责、主动办事,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0022-02,UI §2,事项 | 待处理、进行中、等待反馈、已归档 | 事项详情、资料、调查、提案、项目、授权与交接,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0022-03,UI §2,人物 | 近期往来、常联系、按已知姓名或单位搜索 | 人物档案、共同经历、对话、关联事项,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0022-04,UI §2,职业 | 当前岗位、职级、权限、晋升意愿、履历 | 组织关系、任用程序、考核、任免通知,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0022-05,UI §2,生活 | 家庭近况、个人计划、学习、个人账本 | 家庭成员、协商、教育过程、资产与支出,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0024-00,UI §2,顶部“档案”进入消息、文书、履历、事项历史、人生记录；同页可进入存档与设置。重要消息同时出现在案头，不能只藏在档案页。正式产品不得使用“演示”入口。,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0024-00,UI §2,顶部“档案”进入消息、文书、履历、事项历史、人生记录；同页可进入存档与设置。重要消息同时出现在案头，不能只藏在档案页。正式产品不得使用“演示”入口。,app,Home / NoticeCard,device_probe.py,档案只读、返回与恢复,docs/M0-report.md,部分覆盖
 UI-0025-00,UI §2,治理、财政、审理、监督等业务模块依据当前岗位和事项权限出现。已知但无执行权的动作可以解释原因；保护内容连同标题、数量、搜索建议均不得提前下发。没有资料时显示“暂无可查资料”，不把未知写成零。,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0026-00,UI §2,用户主动发起行动有两个入口：案头“主动办事”用于选择目的和对象；对象详情中的具体动作直接携带对象。两者最终进入相同确认流程，避免两个入口执行不同规则。,app,信息架构与主导航,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0029-00,UI §3,五个主入口各保存自己的列表位置与筛选。切换不重置当前月、草稿或已确认行动。同一主入口再次点击可回到该入口首页，但不得同时删除深层草稿。,app,导航、返回与界面状态,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
@@ -1004,9 +1004,9 @@ UI-0044-02,UI §5,待办区 | 问题摘要、为何与你有关、回应期限�
 UI-0044-03,UI §5,近期变化 | 已送达的消息、人物变化与事项反馈；按实际接收时点呈现,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0044-04,UI §5,等待区 | 已提交行动、等待对象、预计或规则允许显示的反馈时间；未知则明示,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0044-05,UI §5,时间操作区 | “推进时间”与“主动办事”；位于底部导航上方，内容为其预留空间,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0046-00,UI §5,推进时间面板提供 1、3、12 个月以及“到下一个关键事件”。默认选 1 个月，不沿用上次 12 个月长推进选择。点击开始前展示相关期限风险摘要；不要求完成固定数量事项才能推进。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0047-00,UI §5,进行中显示目标区间、已完成整月数和当前处理状态。没有可靠进度时显示阶段文本，不编造百分比或倒计时。“停止后续推进”在安全边界生效，已经发布的月份不回滚。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0048-00,UI §5,关键决定打断时进入第 12 节流程；重要通知可以汇总，不一律强制弹窗。结束后以月度回顾说明新增事实、未完事项和长期变化；每项可追溯到来源。用户可立即关闭回顾，后续在档案查看。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0046-00,UI §5,推进时间面板提供 1、3、12 个月以及“到下一个关键事件”。默认选 1 个月，不沿用上次 12 个月长推进选择。点击开始前展示相关期限风险摘要；不要求完成固定数量事项才能推进。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-month-report.md,部分覆盖
+UI-0047-00,UI §5,进行中显示目标区间、已完成整月数和当前处理状态。没有可靠进度时显示阶段文本，不编造百分比或倒计时。“停止后续推进”在安全边界生效，已经发布的月份不回滚。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-month-report.md,部分覆盖
+UI-0048-00,UI §5,关键决定打断时进入第 12 节流程；重要通知可以汇总，不一律强制弹窗。结束后以月度回顾说明新增事实、未完事项和长期变化；每项可追溯到来源。用户可立即关闭回顾，后续在档案查看。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-month-report.md,部分覆盖
 UI-0049-00,UI §5,没有待办时显示真实空态并保留主动办事、生活与推进入口。不得为了填满案头生成事件，也不以“完成全部任务”做强制通行条件。,app,案头与时间控制契约,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0052-00,UI §6,开始页提供继续、创建新局、管理存档、设置。继续卡片显示角色、世界日期、岗位和是否有待决；无档案时只显示新建入口。模型配置不出现在必经路径。,app,新局、岗位展示与首次上手,UX01,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0053-00,UI §6,新局先填写规则允许的角色选项并选择学历，展示范围说明；创建世界与家庭后进入单岗位展示。生成状态展示实际阶段和可恢复提示，失败保留会话；不得产生半成品可玩档。,app,新局、岗位展示与首次上手,UX01,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
@@ -1060,9 +1060,9 @@ UI-0095-00,UI §11,职业首屏，可点击原型实拍,app,职业视觉样例,U
 UI-0096-00,UI §11,不能因为文字中出现“主任科员”就给玩家审批或领导按钮；按钮取决于当前有效岗位和明确授权。,app,职业视觉样例,UX10,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0099-00,UI §12,晋升流程显示意愿草稿、资格说明、确认提交、受理状态和组织反馈。资格缺口使用可公开的文字依据；未形成的年度考核标“尚未形成”。不显示排名、胜率、门槛权重或未来结果，也不允许通过重复申请重抽同轮候选。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0100-00,UI §12,组织征询页面可填写意愿、困难与建议，明示“供组织判断”；正式决定页显示目标任职、职级变化、职责变化、交接范围和生效时点。按钮为“知悉”或“查看职责”，没有拒绝、留任、换一个岗位或选定去向。未点击知悉不阻止决定生效。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0101-00,UI §12,关键决定单独显示“推进已暂停”，列出暂停原因、当前合法已知情况、规则允许的动作及后果类别。玩家可以拒绝不当请求，但不能借此拒绝正式人事安排。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0101-00,UI §12,关键决定单独显示“推进已暂停”，列出暂停原因、当前合法已知情况、规则允许的动作及后果类别。玩家可以拒绝不当请求，但不能借此拒绝正式人事安排。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-decision-report.md,部分覆盖
 UI-0103-00,UI §12,关键决定面板，可点击原型实拍,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0104-00,UI §12,关闭面板只隐藏呈现，不解除待决。需要补充调查时，只允许该待决登记的子动作；不是返回普通界面后随意操作。确认成功后显示“本次回应已保存”，再按原计划继续；过期状态重新加载并再次确认，不能偷偷套用旧选项。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0104-00,UI §12,关闭面板只隐藏呈现，不解除待决。需要补充调查时，只允许该待决登记的子动作；不是返回普通界面后随意操作。确认成功后显示“本次回应已保存”，再按原计划继续；过期状态重新加载并再次确认，不能偷偷套用旧选项。,app,任用、考核与关键决定,UX05,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-decision-report.md,部分覆盖
 UI-0107-00,UI §13,组织页采用逐层列表和面包屑，不把整个国家的组织树一次铺开。按需展开本级、上级、所属部门和业务关联。关系标签区分行政隶属、业务指导、派出、垂直管理、协作、合署办公；没有地区归属的组织按其范围说明。同级纪委、监委标注“合署办公”，共用一套工作机构，不画成上下级。兼任者只建一份人物档案，分列两项职务、任期和授权。,app,组织关系、跨岗与交接,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0108-00,UI §13,场景 | 呈现与操作,app,组织关系、跨岗与交接,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0108-01,UI §13,查看岗位 | 职责、职级要求、是否领导岗位、合法可见空缺信息；不可直接点选就任,app,组织关系、跨岗与交接,UX05,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
@@ -1129,7 +1129,7 @@ UI-0156-01,UI §19,普通提交失败 | “未完成提交，当前状态未改�
 UI-0156-02,UI §19,结果未知 | “正在核对上次操作结果” | 查询同一命令回执，禁止生成新命令重复提交,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0156-03,UI §19,状态已变化 | “资料有更新，请重新确认” | 更新合法投影并展示变化；重新报价确认,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0156-04,UI §19,待决中断 | “上次推进停在一项决定前” | 回到原待决；已确认回应不得重抽,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0156-05,UI §19,可恢复故障 | 最近完整月份与恢复范围 | 恢复原进度；仅规则允许时放弃未确认进度,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0156-05,UI §19,可恢复故障 | 最近完整月份与恢复范围 | 恢复原进度；仅规则允许时放弃未确认进度,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-month-report.md,部分覆盖
 UI-0156-06,UI §19,无法自动恢复 | “当前存档需要恢复，原文件已保留” | 读取备份、导出诊断或返回存档管理,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0156-07,UI §19,版本不兼容 | 不覆盖原档，说明不兼容类别 | 保留原版本或使用已验证迁移,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0158-00,UI §19,设置包括跟随系统/浅色/深色、字号、行距、减少动效、操作说明、存档管理，以及可选 AI。AI 默认关闭；没有密钥也能完成全游戏。连接测试与删除配置不触发游戏行动。敏感配置依主规格保存，导出存档不包含密钥。,app,存档、设置与失败恢复,UX04,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
@@ -1156,7 +1156,7 @@ UI-0171-04,UI §21,ActionButton | 可用、提交中、不可用及原因；无�
 UI-0171-05,UI §21,ActionReview | 对象、动作、权限、可理解成本、时间与后果类别；修改、取消、确认,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0171-06,UI §21,CommandReceipt | 已提交或等待等精确语义、实际结果、成本、后续与归档入口,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0171-07,UI §21,Timeline | 发生与收到时点可区分；分页加载；保持对象连续性,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0171-08,UI §21,PendingDecision | 当前可见快照、合法子动作、恢复入口；关闭不解除待决,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0171-08,UI §21,PendingDecision | 当前可见快照、合法子动作、恢复入口；关闭不解除待决,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,docs/M0-decision-report.md,部分覆盖
 UI-0171-09,UI §21,EmptyState | 说明为空的具体原因和仍可做的事；不凭空生成任务,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0173-00,UI §21,需要确认的动作包括正式提交、申请、承诺、调查、资源支出、授权、转交及破坏性存档操作。浏览与筛选不确认。低风险、可逆的显示设置直接应用；不得每点一次都弹确认。,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0174-00,UI §21,确认面板只保留一个主按钮，标题使用具体动作：“确认提交意见”“确认申请调阅”，避免孤立的“确定”。不可逆或后果重大的动作使用专门说明与二次核验，不用长按作为唯一保护。,app,组件、确认与文案,UX03,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
@@ -1189,7 +1189,7 @@ UI-0193-00,UI §23,原型实现仅用于界面参考。不得把其浏览器存�
 UI-0196-00,UI §24,每条路由都须提供加载、空态、拒绝、失败与恢复样本；不适用状态明确记为不适用，不能以空白截图代替。,app,页面与需求追踪清单,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0197-00,UI §24,页面 ID | 页面或流程 | 主规格依据,app,页面与需求追踪清单,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 U01–U03,UI §24,U01–U03 | 开始、角色与学历、单岗位展示 | 2.3–2.6，R01–R02,app,页面与需求追踪清单,U01–U03,2.3–2.6，R01–R02,待验证,未验收
-U04–U06,UI §24,U04–U06 | 案头、推进计划、月度回顾 | 4.1–4.8，R11–R13,app,页面与需求追踪清单,U04–U06,4.1–4.8，R11–R13,待验证,未验收
+U04–U06,UI §24,U04–U06 | 案头、推进计划、月度回顾 | 4.1–4.8，R11–R13,app,页面与需求追踪清单,U04–U06,4.1–4.8，R11–R13,docs/M0-month-report.md,部分覆盖
 U07–U10,UI §24,U07–U10 | 事项列表、详情、主动提案、转交委托 | 6.1–6.11，R07、R16,app,页面与需求追踪清单,U07–U10,6.1–6.11，R07、R16,待验证,未验收
 U11–U13,UI §24,U11–U13 | 调查配置、材料详情、调查结果 | 7.1–7.8，R10,app,页面与需求追踪清单,U11–U13,7.1–7.8，R10,待验证,未验收
 U14–U16,UI §24,U14–U16 | 人物列表、人物详情、对话与意图草稿 | 5.1–5.9，9.1–9.7，R09、R24,app,页面与需求追踪清单,U14–U16,5.1–5.9，9.1–9.7，R09、R24,待验证,未验收
@@ -1200,13 +1200,13 @@ U28–U30,UI §24,U28–U30 | 通知、历史档案、终局 | 3.16，7.2，R06�
 U31–U33,UI §24,U31–U33 | 存档、设置、恢复 | 9.8，11.10–11.12，R18、R20,app,页面与需求追踪清单,U31–U33,9.8，11.10–11.12，R18、R20,待验证,未验收
 U34–U36,UI §24,U34–U36 | 确认、回执、关键决定 | 4.7，9.4，11.8，R11–R13,app,页面与需求追踪清单,U34–U36,4.7，9.4，11.8，R11–R13,待验证,未验收
 UI-0199-00,UI §24,六系统视图通过事项类型和角色投影细化 U08、U11–U13、U19、U21–U23；不能把路由数量当作内容覆盖证据。每个生产动作须映射到具体入口、报价、确认、回执与拒绝场景。,app,页面与需求追踪清单,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
-UI-0200-00,UI §24,研发沿用主规格 M0 至 M6：M0 建导航和主题骨架；M1–M2 接真实开局、职业与人物；M3 用真实事项串起确认与恢复；M4 接家庭、资源与公共账本；M5 完成六系统和全面 UI；M6 完成实机与发布验收。早期使用最小真实 UI 检验内核，不把所有交互问题拖到 M5 才发现。,app,页面与需求追踪清单,UX02,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
+UI-0200-00,UI §24,研发沿用主规格 M0 至 M6：M0 建导航和主题骨架；M1–M2 接真实开局、职业与人物；M3 用真实事项串起确认与恢复；M4 接家庭、资源与公共账本；M5 完成六系统和全面 UI；M6 完成实机与发布验收。早期使用最小真实 UI 检验内核，不把所有交互问题拖到 M5 才发现。,app,Theme / Home,device_probe.py,浅色案头与导航骨架，未验深色及全部适配,docs/M0-report.md,部分覆盖
 UI-0203-00,UI §25,以下均为正式端必须验证的测试，不因本册或原型存在而自动通过。,app,验收、原型范围与交付结论,UX01–10,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UI-0204-00,UI §25,ID | 必测行为与通过条件,app,验收、原型范围与交付结论,UX01–10,正常呈现 / 空态、失败、返回及权限隔离,待验证,未验收
 UX01,UI §25,UX01 | 完成开局；初次计入五次；第五次自动分配；中断后重新进入不刷新次数或家庭,app,验收、原型范围与交付结论,UX01,完成开局；初次计入五次；第五次自动分配；中断后重新进入不刷新次数或家庭,待验证,未验收
 UX02,UI §25,UX02 | 事项—人物—材料—返回链保留对象、筛选和阅读位置；只读不改变世界,app,验收、原型范围与交付结论,UX02,事项—人物—材料—返回链保留对象、筛选和阅读位置；只读不改变世界,待验证,未验收
-UX03,UI §25,UX03 | 取消不扣资源；提交只有一次回执；过期报价重新校验并确认,app,验收、原型范围与交付结论,UX03,取消不扣资源；提交只有一次回执；过期报价重新校验并确认,待验证,未验收
-UX04,UI §25,UX04 | 待决关闭、重启、重复点击和失败恢复均不跳过或重抽；暂存不泄漏,app,验收、原型范围与交付结论,UX04,待决关闭、重启、重复点击和失败恢复均不跳过或重抽；暂存不泄漏,待验证,未验收
+UX03,UI §25,UX03 | 取消不扣资源；提交只有一次回执；过期报价重新校验并确认,app,验收、原型范围与交付结论,UX03,取消不扣资源；提交只有一次回执；过期报价重新校验并确认,docs/M0-decision-report.md,部分覆盖
+UX04,UI §25,UX04 | 待决关闭、重启、重复点击和失败恢复均不跳过或重抽；暂存不泄漏,app,验收、原型范围与交付结论,UX04,待决关闭、重启、重复点击和失败恢复均不跳过或重抽；暂存不泄漏,docs/M0-month-report.md;docs/M0-decision-report.md,部分覆盖
 UX05,UI §25,UX05 | 正式任命无拒绝入口且不等“知悉”才生效；非领导职级不获得领导权限,app,验收、原型范围与交付结论,UX05,正式任命无拒绝入口且不等“知悉”才生效；非领导职级不获得领导权限,待验证,未验收
 UX06,UI §25,UX06 | 信息权限在搜索、列表、详情、通知与 AI 中一致；不显示隐藏评分或未来事实,app,验收、原型范围与交付结论,UX06,信息权限在搜索、列表、详情、通知与 AI 中一致；不显示隐藏评分或未来事实,待验证,未验收
 UX07,UI §25,UX07 | 断网及无密钥时所有核心动作可到达；AI 失败保留草稿并可走离线路径,app,验收、原型范围与交付结论,UX07,断网及无密钥时所有核心动作可到达；AI 失败保留草稿并可走离线路径,待验证,未验收

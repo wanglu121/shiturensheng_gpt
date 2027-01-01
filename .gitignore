@@ -8,3 +8,4 @@ local.properties
 *.keystore
 *.apk
 .local/
+__pycache__/
