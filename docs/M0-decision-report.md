@@ -36,4 +36,4 @@ JBR 25.0.4、Gradle 9.9.0、Android SDK 36 / Build Tools 36.0.0。专用 Android
 - APK SHA-256：`54ff295e1c2cae58d68479006fc54756a99f5a4ac1ad30a35c0796abe9d59836`。交付目录在仓库上级 `交付/M0-0.3.0/`，仅含玩家调试包、说明、设备实拍及日志，未分发故障注入测试包。
 - 未覆盖真实业务决定、正式资源账本与跨月预留、随机后果、任命权限、完整世界或任意坏档修复、实机性能和无障碍。不得据此将 M0 全量或 UX05 判为完成。
 - 后续建议：先按主册 §14.1 核对 M0 基础契约缺口，优先检查 R12–R15 的跨命令回执、事件消费和随机重放；通过后再着手 M1 组织、职级、岗位席位与初始人物。不要向普通局添加模拟剧情，不改正式配置或两册原件。
-- 本地仓库未配置远端，未发 MR、未运行远端 CI，未独立评审或签字。当前环境缺少 lark-cli，飞书未归档；本地报告与看板正文可查。
+- 初次交付时仅在本地验证。现已推送到 [GitHub 开发分支](https://github.com/wanglu121/shiturensheng_gpt/tree/feat/m0-kernel)，以 `main` 为评审基线。[持续集成记录](https://github.com/wanglu121/shiturensheng_gpt/actions/workflows/check.yml?query=branch%3Afeat%2Fm0-kernel) 需按提交核对；构建通过不代表独立评审、验收或正式发布。
